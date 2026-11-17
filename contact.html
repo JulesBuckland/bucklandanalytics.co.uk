@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact - Buckland Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090a;
+    --fg: #f2f3f4;
+    --muted: #8a8f98;
+    --dim: #565d68;
+    --accent: #5fb3a6;
+    --line: #1d2025;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .name { position: fixed; top: 28px; left: 36px; font-size: 13px; font-weight: 500; }
+  .name a { color: var(--fg); text-decoration: none; }
+  nav { position: fixed; top: 28px; right: 36px; display: flex; gap: 24px; font-size: 13px; }
+  nav a { color: var(--muted); text-decoration: none; } nav a:hover { color: var(--fg); }
+  main {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 0 max(36px, 9vw); max-width: 640px;
+  }
+  h1 { font-size: 36px; font-weight: 500; letter-spacing: -0.03em; margin-bottom: 16px; }
+  p.sub { font-size: 15px; line-height: 1.6; color: var(--muted); margin-bottom: 48px; }
+  .info { display: flex; flex-direction: column; gap: 24px; }
+  .row { display: flex; flex-direction: column; gap: 4px; }
+  .row .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 600; }
+  .row .val { font-size: 15px; }
+  .row a { color: var(--accent); text-decoration: none; }
+  .row a:hover { text-decoration: underline; }
+  .cta {
+    display: inline-block; align-self: flex-start; margin-top: 48px;
+    padding: 12px 20px; font-size: 14px; font-weight: 500;
+    color: var(--bg); background: var(--accent); text-decoration: none; border-radius: 2px;
+  }
+  .cta:hover { background: #7cc9bc; }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 36px;
+    font-size: 11px; color: var(--muted); display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="name"><a href="index.html">Buckland Analytics</a></div>
+  <nav><a href="demo.html">Results</a><a href="contact.html">Contact</a><a href="#" style="color:#5fb3a6;opacity:.7">Client login</a></nav>
+  <main>
+    <h1>Get in touch</h1>
+    <p class="sub">We license population projections to planning consultancies and local authorities. If you are working on housing need assessments, local plan evidence, or Section 78 appeals, we can help.</p>
+    <div class="info">
+      <div class="row">
+        <span class="label">Email</span>
+        <span class="val"><a href="mailto:jules@bucklandanalytics.co.uk">jules@bucklandanalytics.co.uk</a></span>
+      </div>
+      <div class="row">
+        <span class="label">Office</span>
+        <span class="val">3 Hardman Street, Manchester M3 3HF</span>
+      </div>
+      <div class="row">
+        <span class="label">Clients</span>
+        <span class="val">Planning consultancies, housing associations, and local authorities</span>
+      </div>
+      <div class="row">
+        <span class="label">Response time</span>
+        <span class="val">Within one working day</span>
+      </div>
+    </div>
+    <a class="cta" href="mailto:jules@bucklandanalytics.co.uk?subject=Population%20projections%20enquiry">Email us<span style="margin-left:8px" aria-hidden="true">&rarr;</span></a>
+  </main>
+  <footer>
+    <span>Buckland Analytics &middot; Manchester, UK</span>
+    <span>&copy; 2019–2026 Buckland Analytics Ltd</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buckland Analytics - Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --panel: #0f1114;
+    --line: #1d2025;
+    --line2: #2a2e35;
+    --fg: #e6e8eb;
+    --muted: #7d8591;
+    --dim: #565d68;
+    --accent: #5fb3a6;
+    --snpp: #b8605f;
+    --c1: #2d9e3f; --c2: #89b941; --c3: #e8c840; --c4: #e48c43; --c5: #d64545;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 13px/1.4 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: grid; grid-template-rows: 44px 1fr 56px;
+    min-width: 1280px;
+  }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  header {
+    display: grid; grid-template-columns: 1fr 380px 1fr; align-items: center;
+    padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  .brand { font-weight: 600; font-size: 13px; letter-spacing: .01em; }
+  .back { justify-self: end; color: var(--muted); text-decoration: none; font-size: 12px; }
+  .back:hover { color: var(--fg); }
+  .search { position: relative; }
+  .search input {
+    width: 100%; height: 28px; background: var(--bg); border: 1px solid var(--line2);
+    color: var(--fg); padding: 0 34px 0 10px; font: inherit; font-size: 12px; border-radius: 0; outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+  .search input::placeholder { color: var(--dim); }
+  .search kbd {
+    position: absolute; right: 8px; top: 5px; font: 11px var(--mono); color: var(--dim);
+    border: 1px solid var(--line2); padding: 0 5px; line-height: 16px; pointer-events: none;
+  }
+  #sugg {
+    position: absolute; top: 29px; left: 0; right: 0; background: var(--panel);
+    border: 1px solid var(--line2); z-index: 20; display: none;
+  }
+  #sugg div { padding: 6px 10px; display: flex; justify-content: space-between; cursor: pointer; font-size: 12px; }
+  #sugg div span { color: var(--dim); font: 11px var(--mono); }
+  #sugg div.on, #sugg div:hover { background: #1a1d22; }
+
+  main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
+  .maps { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 30px; min-height: 0; }
+  .mapcol { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .maphead {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 14px 6px; border-bottom: 1px solid var(--line);
+  }
+  .maphead h2 { font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+  .maphead small { color: var(--muted); font-size: 11px; }
+  .maphead small b { color: var(--fg); font-weight: 500; }
+  .mapwrap { flex: 1; min-height: 0; padding: 6px 10px; position: relative; background: var(--bg); }
+  .mapwrap svg { width: 100%; height: 100%; display: block; }
+
+  svg .c { cursor: pointer; stroke: var(--bg); stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+  svg rect.c { shape-rendering: crispEdges; stroke: none; }
+  svg path.reg-outline { fill: none; stroke: #0b0c0e; stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  svg text.rl { fill: var(--muted); font: 600 .52px 'Inter', sans-serif; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+  svg .hl { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+  svg .pin { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .legend {
+    grid-column: 1 / 3; display: flex; align-items: center; gap: 14px; padding: 0 14px;
+    border-top: 1px solid var(--line); border-right: 1px solid var(--line); color: var(--muted); font-size: 11px;
+  }
+  .legend .sw { display: flex; align-items: center; gap: 5px; }
+  .legend i { width: 14px; height: 10px; display: inline-block; }
+  .legend .grow { flex: 1; }
+
+  aside { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+  #detail { padding: 12px 14px; border-bottom: 1px solid var(--line); height: 206px; flex-shrink: 0; }
+  #detail .ph { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  #detail h3 { font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #detail .meta { color: var(--dim); font: 11px var(--mono); margin: 2px 0 8px; }
+  #detail table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #detail td { padding: 2px 0; }
+  #detail td:first-child { color: var(--muted); }
+  #detail td:last-child { text-align: right; }
+  #detail .sub { color: var(--dim); }
+  .yes { color: var(--c1); } .no { color: var(--c5); }
+  aside h4 {
+    padding: 10px 14px 6px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); display: flex; justify-content: space-between;
+  }
+  aside h4 span { color: var(--dim); font-weight: 400; letter-spacing: .02em; text-transform: none; }
+  #list { flex: 1; overflow-y: auto; min-height: 0; border-top: 1px solid var(--line); }
+  #list::-webkit-scrollbar { width: 8px; } #list::-webkit-scrollbar-thumb { background: var(--line2); }
+  .row { padding: 6px 14px 7px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .row:hover { background: #15181c; }
+  .row.on { background: #1a1d22; box-shadow: inset 2px 0 0 #fff; }
+  .row .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .row .t .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .t .v { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
+  .row .t .v b { font-weight: 400; color: var(--fg); }
+  .row .t .v .worse { color: var(--c5); }
+  .bars { margin-top: 4px; } .bars div { height: 3px; margin-top: 2px; min-width: 1px; }
+  .bs { background: var(--snpp); } .bm { background: var(--accent); }
+
+  footer { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--panel); }
+  .stat { padding: 8px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .stat .v { font-size: 15px; margin-top: 1px; }
+  .stat .v i { font-style: normal; color: var(--dim); font-size: 12px; margin: 0 6px; }
+  .stat .v .a { color: var(--accent); } .stat .v .s { color: var(--snpp); }
+
+  #tip {
+    position: fixed; pointer-events: none; z-index: 30; display: none; background: #000;
+    border: 1px solid var(--line2); padding: 5px 8px; font-size: 11px; white-space: nowrap;
+  }
+  #tip b { font-weight: 600; } #tip span { font-family: var(--mono); color: var(--muted); }
+  #err { padding: 40px; color: var(--c5); }
+
+  .grid-mode .mapwrap {
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Buckland Analytics</div>
+  <div class="search">
+    <input id="q" type="text" placeholder="Search local authority" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="sugg"></div>
+  </div>
+  <div style="justify-self:end;display:flex;gap:16px;align-items:center"><a class="back" href="contact.html" style="color:var(--accent)">Contact sales</a><a class="back" href="contact.html">Client login</a><a class="back" href="index.html">Home</a></div>
+</header>
+
+<main>
+  <section class="maps">
+    <div class="mapcol">
+      <div class="maphead"><h2>Buckland Model</h2><small>RMSE <b class="num" id="rm"></b></small></div>
+      <div class="mapwrap"><svg id="m1" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+    <div class="mapcol" style="border-right:0">
+      <div class="maphead"><h2>SNPP 2018-based</h2><small>RMSE <b class="num" id="rs"></b></small></div>
+      <div class="mapwrap"><svg id="m2" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <aside>
+    <div id="detail"></div>
+    <h4>Top mismatches <span>by SNPP error</span></h4>
+    <div id="list"></div>
+  </aside>
+</main>
+
+<footer id="stats"></footer>
+<div id="tip"></div>
+
+<script id="fallback" type="application/json">{"summary":{"total_las":292,"model_closer":212,"model_closer_pct":72.6,"model_rmse":4736,"snpp_rmse":8499},"las":[{"code":"E09000007","name":"Camden","actual":218049,"snpp":278798,"model":212787,"ci_lo":195191,"ci_hi":231445,"model_err":5262,"snpp_err":60749,"model_closer":true},{"code":"E09000033","name":"Westminster","actual":211365,"snpp":270568,"model":206362,"ci_lo":186374,"ci_hi":227903,"model_err":5003,"snpp_err":59203,"model_closer":true},{"code":"E08000026","name":"Coventry","actual":355600,"snpp":388311,"model":348901,"ci_lo":339523,"ci_hi":358246,"model_err":6699,"snpp_err":32711,"model_closer":true},{"code":"E09000009","name":"Ealing","actual":369937,"snpp":339967,"model":370128,"ci_lo":354257,"ci_hi":385266,"model_err":191,"snpp_err":29970,"model_closer":true},{"code":"E09000012","name":"Hackney","actual":261491,"snpp":290891,"model":262181,"ci_lo":245090,"ci_hi":278056,"model_err":690,"snpp_err":29400,"model_closer":true},{"code":"E09000019","name":"Islington","actual":220373,"snpp":248257,"model":218001,"ci_lo":202803,"ci_hi":233271,"model_err":2372,"snpp_err":27884,"model_closer":true},{"code":"E08000035","name":"Leeds","actual":822483,"snpp":799873,"model":814790,"ci_lo":805444,"ci_hi":823489,"model_err":7693,"snpp_err":22610,"model_closer":true},{"code":"E06000062","name":"West Northamptonshire","actual":429013,"snpp":406847,"model":425326,"ci_lo":415019,"ci_hi":435834,"model_err":3687,"snpp_err":22166,"model_closer":true},{"code":"E07000008","name":"Cambridge","actual":146995,"snpp":125131,"model":151026,"ci_lo":140383,"ci_hi":161882,"model_err":4031,"snpp_err":21864,"model_closer":true},{"code":"E07000245","name":"West Suffolk","actual":182228,"snpp":161406,"model":181646,"ci_lo":172994,"ci_hi":190507,"model_err":582,"snpp_err":20822,"model_closer":true},{"code":"E06000042","name":"Milton Keynes","actual":292180,"snpp":273557,"model":291280,"ci_lo":276347,"ci_hi":306741,"model_err":900,"snpp_err":18623,"model_closer":true},{"code":"E09000030","name":"Tower Hamlets","actual":325789,"snpp":343804,"model":319437,"ci_lo":302863,"ci_hi":334807,"model_err":6352,"snpp_err":18015,"model_closer":true},{"code":"E06000043","name":"Brighton and Hove","actual":277965,"snpp":295571,"model":280339,"ci_lo":270931,"ci_hi":289170,"model_err":2374,"snpp_err":17606,"model_closer":true},{"code":"E06000049","name":"Cheshire East","actual":406527,"snpp":389049,"model":402443,"ci_lo":392904,"ci_hi":411560,"model_err":4084,"snpp_err":17478,"model_closer":true},{"code":"E09000028","name":"Southwark","actual":311913,"snpp":329326,"model":311698,"ci_lo":296985,"ci_hi":327732,"model_err":215,"snpp_err":17413,"model_closer":true},{"code":"E09000003","name":"Barnet","actual":389101,"snpp":406061,"model":391453,"ci_lo":375997,"ci_hi":406694,"model_err":2352,"snpp_err":16960,"model_closer":true},{"code":"E09000018","name":"Hounslow","actual":290488,"snpp":274590,"model":291908,"ci_lo":275861,"ci_hi":305311,"model_err":1420,"snpp_err":15898,"model_closer":true},{"code":"E09000022","name":"Lambeth","actual":316812,"snpp":332252,"model":318493,"ci_lo":302336,"ci_hi":335300,"model_err":1681,"snpp_err":15440,"model_closer":true},{"code":"E06000032","name":"Luton","actual":226973,"snpp":211770,"model":226800,"ci_lo":211908,"ci_hi":240630,"model_err":173,"snpp_err":15203,"model_closer":true},{"code":"E09000023","name":"Lewisham","actual":298653,"snpp":312865,"model":300812,"ci_lo":285337,"ci_hi":316785,"model_err":2159,"snpp_err":14212,"model_closer":true},{"code":"E06000052","name":"Cornwall","actual":575413,"snpp":588695,"model":572170,"ci_lo":570226,"ci_hi":574037,"model_err":3243,"snpp_err":13282,"model_closer":true},{"code":"E07000178","name":"Oxford","actual":163257,"snpp":151181,"model":166599,"ci_lo":156784,"ci_hi":177414,"model_err":3342,"snpp_err":12076,"model_closer":true},{"code":"E08000006","name":"Salford","actual":278064,"snpp":266117,"model":275446,"ci_lo":265715,"ci_hi":285551,"model_err":2618,"snpp_err":11947,"model_closer":true},{"code":"E09000014","name":"Haringey","actual":261811,"snpp":273155,"model":265562,"ci_lo":250125,"ci_hi":282412,"model_err":3751,"snpp_err":11344,"model_closer":true},{"code":"E09000021","name":"Kingston upon Thames","actual":168302,"snpp":179535,"model":169059,"ci_lo":153761,"ci_hi":185267,"model_err":757,"snpp_err":11233,"model_closer":true},{"code":"E08000003","name":"Manchester","actual":568996,"snpp":557870,"model":556311,"ci_lo":546669,"ci_hi":566326,"model_err":12685,"snpp_err":11126,"model_closer":false},{"code":"E08000012","name":"Liverpool","actual":496770,"snpp":507805,"model":489782,"ci_lo":480094,"ci_hi":499069,"model_err":6988,"snpp_err":11035,"model_closer":true},{"code":"E07000084","name":"Basingstoke and Deane","actual":187817,"snpp":177212,"model":188583,"ci_lo":171126,"ci_hi":205234,"model_err":766,"snpp_err":10605,"model_closer":true},{"code":"E06000038","name":"Reading","actual":174820,"snpp":164275,"model":176834,"ci_lo":162759,"ci_hi":191271,"model_err":2014,"snpp_err":10545,"model_closer":true},{"code":"E08000001","name":"Bolton","actual":298903,"snpp":288418,"model":297899,"ci_lo":288659,"ci_hi":307062,"model_err":1004,"snpp_err":10485,"model_closer":true},{"code":"E06000050","name":"Cheshire West and Chester","actual":361694,"snpp":351400,"model":359942,"ci_lo":350653,"ci_hi":369219,"model_err":1752,"snpp_err":10294,"model_closer":true},{"code":"E09000020","name":"Kensington and Chelsea","actual":146154,"snpp":156211,"model":139250,"ci_lo":113889,"ci_hi":169384,"model_err":6904,"snpp_err":10057,"model_closer":true},{"code":"E07000106","name":"Canterbury","actual":157550,"snpp":167603,"model":161791,"ci_lo":151421,"ci_hi":172297,"model_err":4241,"snpp_err":10053,"model_closer":true},{"code":"E07000177","name":"Cherwell","actual":164155,"snpp":154141,"model":164303,"ci_lo":155414,"ci_hi":173968,"model_err":148,"snpp_err":10014,"model_closer":true},{"code":"E09000015","name":"Harrow","actual":261185,"snpp":251350,"model":262902,"ci_lo":247041,"ci_hi":277253,"model_err":1717,"snpp_err":9835,"model_closer":true},{"code":"E06000055","name":"Bedford","actual":187466,"snpp":177639,"model":188484,"ci_lo":174393,"ci_hi":202928,"model_err":1018,"snpp_err":9827,"model_closer":true},{"code":"E06000016","name":"Leicester","actual":373399,"snpp":363690,"model":371649,"ci_lo":361605,"ci_hi":381454,"model_err":1750,"snpp_err":9709,"model_closer":true},{"code":"E09000010","name":"Enfield","actual":327224,"snpp":336886,"model":330491,"ci_lo":316203,"ci_hi":346155,"model_err":3267,"snpp_err":9662,"model_closer":true},{"code":"E06000019","name":"Herefordshire, County of","actual":188719,"snpp":198091,"model":189345,"ci_lo":180776,"ci_hi":198919,"model_err":626,"snpp_err":9372,"model_closer":true},{"code":"E06000044","name":"Portsmouth","actual":208420,"snpp":217675,"model":210759,"ci_lo":193702,"ci_hi":229426,"model_err":2339,"snpp_err":9255,"model_closer":true},{"code":"E06000060","name":"Buckinghamshire","actual":560409,"snpp":551560,"model":553396,"ci_lo":537939,"ci_hi":567774,"model_err":7013,"snpp_err":8849,"model_closer":true},{"code":"E08000032","name":"Bradford","actual":552644,"snpp":543920,"model":548991,"ci_lo":539331,"ci_hi":558092,"model_err":3653,"snpp_err":8724,"model_closer":true},{"code":"E09000006","name":"Bromley","actual":329578,"snpp":338250,"model":330566,"ci_lo":321684,"ci_hi":339735,"model_err":988,"snpp_err":8672,"model_closer":true},{"code":"E08000028","name":"Sandwell","actual":344210,"snpp":335606,"model":343965,"ci_lo":334825,"ci_hi":352886,"model_err":245,"snpp_err":8604,"model_closer":true},{"code":"E07000179","name":"South Oxfordshire","actual":151820,"snpp":143247,"model":153458,"ci_lo":138652,"ci_hi":167878,"model_err":1638,"snpp_err":8573,"model_closer":true},{"code":"E07000123","name":"Preston","actual":151582,"snpp":143268,"model":151305,"ci_lo":142009,"ci_hi":160838,"model_err":277,"snpp_err":8314,"model_closer":true},{"code":"E06000002","name":"Middlesbrough","actual":148285,"snpp":140176,"model":147469,"ci_lo":138421,"ci_hi":156477,"model_err":816,"snpp_err":8109,"model_closer":true},{"code":"E07000244","name":"East Suffolk","actual":247080,"snpp":255181,"model":248099,"ci_lo":239624,"ci_hi":257185,"model_err":1019,"snpp_err":8101,"model_closer":true},{"code":"E06000039","name":"Slough","actual":159182,"snpp":151286,"model":160889,"ci_lo":145856,"ci_hi":176165,"model_err":1707,"snpp_err":7896,"model_closer":true},{"code":"E09000024","name":"Merton","actual":214709,"snpp":206822,"model":215068,"ci_lo":200387,"ci_hi":231636,"model_err":359,"snpp_err":7887,"model_closer":true},{"code":"E06000031","name":"Peterborough","actual":217705,"snpp":209871,"model":219302,"ci_lo":209941,"ci_hi":227560,"model_err":1597,"snpp_err":7834,"model_closer":true},{"code":"E06000047","name":"County Durham","actual":528127,"snpp":535875,"model":525411,"ci_lo":516096,"ci_hi":534353,"model_err":2716,"snpp_err":7748,"model_closer":true},{"code":"E06000010","name":"Kingston upon Hull, City of","actual":268852,"snpp":261132,"model":269835,"ci_lo":260611,"ci_hi":279288,"model_err":983,"snpp_err":7720,"model_closer":true},{"code":"E09000011","name":"Greenwich","actual":291080,"snpp":298707,"model":292825,"ci_lo":278213,"ci_hi":307252,"model_err":1745,"snpp_err":7627,"model_closer":true},{"code":"E06000030","name":"Swindon","actual":235657,"snpp":228383,"model":235435,"ci_lo":226975,"ci_hi":244475,"model_err":222,"snpp_err":7274,"model_closer":true},{"code":"E09000031","name":"Waltham Forest","actual":275887,"snpp":283108,"model":279453,"ci_lo":263432,"ci_hi":295873,"model_err":3566,"snpp_err":7221,"model_closer":true},{"code":"E06000061","name":"North Northamptonshire","actual":363408,"snpp":370318,"model":358992,"ci_lo":348554,"ci_hi":369196,"model_err":4416,"snpp_err":6910,"model_closer":true},{"code":"E07000092","name":"Rushmoor","actual":101060,"snpp":94166,"model":100345,"ci_lo":84203,"ci_hi":116906,"model_err":715,"snpp_err":6894,"model_closer":true},{"code":"E07000130","name":"Charnwood","actual":184748,"snpp":191635,"model":187769,"ci_lo":178062,"ci_hi":197674,"model_err":3021,"snpp_err":6887,"model_closer":true},{"code":"E09000032","name":"Wandsworth","actual":329035,"snpp":335886,"model":328720,"ci_lo":312218,"ci_hi":346890,"model_err":315,"snpp_err":6851,"model_closer":true},{"code":"E06000018","name":"Nottingham","actual":328513,"snpp":335337,"model":329068,"ci_lo":319021,"ci_hi":339561,"model_err":555,"snpp_err":6824,"model_closer":true},{"code":"E09000013","name":"Hammersmith and Fulham","actual":185238,"snpp":192060,"model":188588,"ci_lo":173132,"ci_hi":208473,"model_err":3350,"snpp_err":6822,"model_closer":true},{"code":"E06000014","name":"York","actual":204551,"snpp":211334,"model":206508,"ci_lo":197069,"ci_hi":215434,"model_err":1957,"snpp_err":6783,"model_closer":true},{"code":"E08000034","name":"Kirklees","actual":437593,"snpp":444356,"model":435370,"ci_lo":426743,"ci_hi":444313,"model_err":2223,"snpp_err":6763,"model_closer":true},{"code":"E07000071","name":"Colchester","actual":194394,"snpp":201148,"model":196287,"ci_lo":187382,"ci_hi":205120,"model_err":1893,"snpp_err":6754,"model_closer":true},{"code":"E07000195","name":"Newcastle-under-Lyme","actual":125297,"snpp":131894,"model":125976,"ci_lo":117284,"ci_hi":136005,"model_err":679,"snpp_err":6597,"model_closer":true},{"code":"E06000008","name":"Blackburn with Darwen","actual":155762,"snpp":149272,"model":157139,"ci_lo":147182,"ci_hi":166243,"model_err":1377,"snpp_err":6490,"model_closer":true},{"code":"E06000033","name":"Southend-on-Sea","actual":180915,"snpp":187211,"model":182790,"ci_lo":174002,"ci_hi":192258,"model_err":1875,"snpp_err":6296,"model_closer":true},{"code":"E07000073","name":"Harlow","actual":94409,"snpp":88122,"model":96768,"ci_lo":81232,"ci_hi":112045,"model_err":2359,"snpp_err":6287,"model_closer":true},{"code":"E07000103","name":"Watford","actual":103031,"snpp":97297,"model":103543,"ci_lo":87393,"ci_hi":118050,"model_err":512,"snpp_err":5734,"model_closer":true},{"code":"E09000027","name":"Richmond upon Thames","actual":194894,"snpp":200622,"model":193598,"ci_lo":178671,"ci_hi":208476,"model_err":1296,"snpp_err":5728,"model_closer":true},{"code":"E06000051","name":"Shropshire","actual":327178,"snpp":332884,"model":327006,"ci_lo":317789,"ci_hi":335912,"model_err":172,"snpp_err":5706,"model_closer":true},{"code":"E07000241","name":"Welwyn Hatfield","actual":120213,"snpp":125883,"model":121920,"ci_lo":107166,"ci_hi":137761,"model_err":1707,"snpp_err":5670,"model_closer":true},{"code":"E06000056","name":"Central Bedfordshire","actual":301501,"snpp":295838,"model":298397,"ci_lo":283703,"ci_hi":313135,"model_err":3104,"snpp_err":5662,"model_closer":true},{"code":"E08000017","name":"Doncaster","actual":311027,"snpp":316662,"model":310894,"ci_lo":301833,"ci_hi":320410,"model_err":133,"snpp_err":5635,"model_closer":true},{"code":"E07000117","name":"Burnley","actual":95553,"snpp":89934,"model":97209,"ci_lo":88050,"ci_hi":106260,"model_err":1656,"snpp_err":5619,"model_closer":true},{"code":"E07000112","name":"Folkestone and Hythe","actual":110237,"snpp":115855,"model":112599,"ci_lo":103090,"ci_hi":122020,"model_err":2362,"snpp_err":5618,"model_closer":true},{"code":"E09000025","name":"Newham","actual":358645,"snpp":364021,"model":357743,"ci_lo":341492,"ci_hi":376597,"model_err":902,"snpp_err":5376,"model_closer":true},{"code":"E07000222","name":"Warwick","actual":151158,"snpp":145811,"model":152301,"ci_lo":143338,"ci_hi":162079,"model_err":1143,"snpp_err":5347,"model_closer":true},{"code":"E07000220","name":"Rugby","actual":116436,"snpp":111113,"model":118315,"ci_lo":109509,"ci_hi":127874,"model_err":1879,"snpp_err":5323,"model_closer":true},{"code":"E06000041","name":"Wokingham","actual":180967,"snpp":175706,"model":182835,"ci_lo":167462,"ci_hi":197719,"model_err":1868,"snpp_err":5261,"model_closer":true},{"code":"E07000091","name":"New Forest","actual":175942,"snpp":181190,"model":197648,"ci_lo":181717,"ci_hi":214985,"model_err":21706,"snpp_err":5248,"model_closer":false},{"code":"E08000030","name":"Walsall","actual":286105,"snpp":291294,"model":286561,"ci_lo":276353,"ci_hi":295861,"model_err":456,"snpp_err":5189,"model_closer":true},{"code":"E07000170","name":"Ashfield","actual":127179,"snpp":132317,"model":129042,"ci_lo":119808,"ci_hi":137486,"model_err":1863,"snpp_err":5138,"model_closer":true},{"code":"E08000037","name":"Gateshead","actual":197722,"snpp":202807,"model":197521,"ci_lo":189093,"ci_hi":206952,"model_err":201,"snpp_err":5085,"model_closer":true},{"code":"E07000226","name":"Crawley","actual":119509,"snpp":114428,"model":120405,"ci_lo":110207,"ci_hi":129800,"model_err":896,"snpp_err":5081,"model_closer":true},{"code":"E07000012","name":"South Cambridgeshire","actual":165633,"snpp":160601,"model":165422,"ci_lo":156707,"ci_hi":175170,"model_err":211,"snpp_err":5032,"model_closer":true},{"code":"E08000009","name":"Trafford","actual":236301,"snpp":241250,"model":237100,"ci_lo":227419,"ci_hi":246274,"model_err":799,"snpp_err":4949,"model_closer":true},{"code":"E07000064","name":"Rother","actual":94162,"snpp":98935,"model":95898,"ci_lo":85630,"ci_hi":105277,"model_err":1736,"snpp_err":4773,"model_closer":true},{"code":"E07000090","name":"Havant","actual":124854,"snpp":129596,"model":124875,"ci_lo":107591,"ci_hi":142789,"model_err":21,"snpp_err":4742,"model_closer":true},{"code":"E07000108","name":"Dover","actual":117473,"snpp":122193,"model":118819,"ci_lo":109995,"ci_hi":127536,"model_err":1346,"snpp_err":4720,"model_closer":true},{"code":"E07000181","name":"West Oxfordshire","actual":116928,"snpp":112213,"model":118206,"ci_lo":109585,"ci_hi":127104,"model_err":1278,"snpp_err":4715,"model_closer":true},{"code":"E07000127","name":"West Lancashire","actual":119367,"snpp":114812,"model":121216,"ci_lo":112053,"ci_hi":130114,"model_err":1849,"snpp_err":4555,"model_closer":true},{"code":"E08000011","name":"Knowsley","actual":157103,"snpp":152588,"model":158105,"ci_lo":148870,"ci_hi":166785,"model_err":1002,"snpp_err":4515,"model_closer":true},{"code":"E07000067","name":"Braintree","actual":157681,"snpp":153266,"model":157754,"ci_lo":149572,"ci_hi":166478,"model_err":73,"snpp_err":4415,"model_closer":true},{"code":"E07000063","name":"Lewes","actual":100677,"snpp":105060,"model":101826,"ci_lo":93020,"ci_hi":110811,"model_err":1149,"snpp_err":4383,"model_closer":true},{"code":"E07000172","name":"Broxtowe","actual":112113,"snpp":116467,"model":113543,"ci_lo":104326,"ci_hi":122300,"model_err":1430,"snpp_err":4354,"model_closer":true},{"code":"E06000045","name":"Southampton","actual":252689,"snpp":256901,"model":255709,"ci_lo":238474,"ci_hi":273637,"model_err":3020,"snpp_err":4212,"model_closer":true},{"code":"E07000114","name":"Thanet","actual":140689,"snpp":144897,"model":143073,"ci_lo":134644,"ci_hi":152490,"model_err":2384,"snpp_err":4208,"model_closer":true},{"code":"E06000013","name":"North Lincolnshire","actual":170042,"snpp":174142,"model":172410,"ci_lo":162998,"ci_hi":180901,"model_err":2368,"snpp_err":4100,"model_closer":true},{"code":"E08000033","name":"Calderdale","actual":207699,"snpp":211795,"model":208973,"ci_lo":199597,"ci_hi":217430,"model_err":1274,"snpp_err":4096,"model_closer":true},{"code":"E09000004","name":"Bexley","actual":247835,"snpp":251931,"model":248106,"ci_lo":239316,"ci_hi":256744,"model_err":271,"snpp_err":4096,"model_closer":true},{"code":"E07000193","name":"East Staffordshire","actual":125760,"snpp":121723,"model":127723,"ci_lo":118512,"ci_hi":136449,"model_err":1963,"snpp_err":4037,"model_closer":true},{"code":"E08000021","name":"Newcastle upon Tyne","actual":307565,"snpp":303629,"model":304320,"ci_lo":295571,"ci_hi":314531,"model_err":3245,"snpp_err":3936,"model_closer":true},{"code":"E06000046","name":"Isle of Wight","actual":140794,"snpp":144711,"model":142427,"ci_lo":125782,"ci_hi":160722,"model_err":1633,"snpp_err":3917,"model_closer":true},{"code":"E08000025","name":"Birmingham","actual":1157603,"snpp":1161477,"model":1148220,"ci_lo":1138690,"ci_hi":1157958,"model_err":9383,"snpp_err":3874,"model_closer":false},{"code":"E07000036","name":"Erewash","actual":113080,"snpp":116923,"model":114369,"ci_lo":104880,"ci_hi":124149,"model_err":1289,"snpp_err":3843,"model_closer":true},{"code":"E07000147","name":"North Norfolk","actual":103227,"snpp":107051,"model":105793,"ci_lo":96249,"ci_hi":115308,"model_err":2566,"snpp_err":3824,"model_closer":true},{"code":"E08000023","name":"South Tyneside","actual":148667,"snpp":152433,"model":149403,"ci_lo":140887,"ci_hi":158955,"model_err":736,"snpp_err":3766,"model_closer":true},{"code":"E07000116","name":"Tunbridge Wells","actual":116028,"snpp":119767,"model":117633,"ci_lo":108601,"ci_hi":127397,"model_err":1605,"snpp_err":3739,"model_closer":true},{"code":"E07000131","name":"Harborough","actual":100481,"snpp":96759,"model":102480,"ci_lo":93309,"ci_hi":112111,"model_err":1999,"snpp_err":3722,"model_closer":true},{"code":"E07000011","name":"Huntingdonshire","actual":184052,"snpp":180344,"model":183710,"ci_lo":174004,"ci_hi":192536,"model_err":342,"snpp_err":3708,"model_closer":true},{"code":"E09000026","name":"Redbridge","actual":310911,"snpp":307219,"model":309930,"ci_lo":293912,"ci_hi":325827,"model_err":981,"snpp_err":3692,"model_closer":true},{"code":"E06000037","name":"West Berkshire","actual":162215,"snpp":158537,"model":173467,"ci_lo":154473,"ci_hi":191377,"model_err":11252,"snpp_err":3678,"model_closer":false},{"code":"E06000015","name":"Derby","actual":263490,"snpp":259877,"model":264030,"ci_lo":254388,"ci_hi":273205,"model_err":540,"snpp_err":3613,"model_closer":true},{"code":"E07000122","name":"Pendle","actual":96110,"snpp":92531,"model":98610,"ci_lo":88664,"ci_hi":107854,"model_err":2500,"snpp_err":3579,"model_closer":true},{"code":"E07000032","name":"Amber Valley","actual":126944,"snpp":130470,"model":128960,"ci_lo":120280,"ci_hi":138641,"model_err":2016,"snpp_err":3526,"model_closer":true},{"code":"E06000034","name":"Thurrock","actual":176877,"snpp":180399,"model":178099,"ci_lo":167839,"ci_hi":187257,"model_err":1222,"snpp_err":3522,"model_closer":true},{"code":"E07000219","name":"Nuneaton and Bedworth","actual":135481,"snpp":131965,"model":136955,"ci_lo":127746,"ci_hi":146433,"model_err":1474,"snpp_err":3516,"model_closer":true},{"code":"E06000020","name":"Telford and Wrekin","actual":188871,"snpp":185429,"model":189424,"ci_lo":180230,"ci_hi":199276,"model_err":553,"snpp_err":3442,"model_closer":true},{"code":"E07000209","name":"Guildford","actual":145673,"snpp":149092,"model":145725,"ci_lo":131404,"ci_hi":160543,"model_err":52,"snpp_err":3419,"model_closer":true},{"code":"E07000093","name":"Test Valley","actual":132871,"snpp":129506,"model":149372,"ci_lo":131306,"ci_hi":166641,"model_err":16501,"snpp_err":3365,"model_closer":false},{"code":"E08000015","name":"Wirral","actual":322453,"snpp":325816,"model":322832,"ci_lo":313467,"ci_hi":331978,"model_err":379,"snpp_err":3363,"model_closer":true},{"code":"E07000199","name":"Tamworth","actual":79639,"snpp":76307,"model":81082,"ci_lo":73024,"ci_hi":91206,"model_err":1443,"snpp_err":3332,"model_closer":true},{"code":"E07000118","name":"Chorley","actual":118624,"snpp":121942,"model":120341,"ci_lo":110458,"ci_hi":129712,"model_err":1717,"snpp_err":3318,"model_closer":true},{"code":"E07000216","name":"Waverley","actual":130063,"snpp":126747,"model":129245,"ci_lo":111735,"ci_hi":145960,"model_err":818,"snpp_err":3316,"model_closer":true},{"code":"E07000213","name":"Spelthorne","actual":103551,"snpp":100237,"model":104046,"ci_lo":88579,"ci_hi":117368,"model_err":495,"snpp_err":3314,"model_closer":true},{"code":"E07000132","name":"Hinckley and Bosworth","actual":114298,"snpp":117611,"model":115817,"ci_lo":107462,"ci_hi":125012,"model_err":1519,"snpp_err":3313,"model_closer":true},{"code":"E07000079","name":"Cotswold","actual":91311,"snpp":94608,"model":93401,"ci_lo":84289,"ci_hi":103325,"model_err":2090,"snpp_err":3297,"model_closer":true},{"code":"E07000087","name":"Fareham","actual":114547,"snpp":117809,"model":115493,"ci_lo":98947,"ci_hi":131820,"model_err":946,"snpp_err":3262,"model_closer":true},{"code":"E07000217","name":"Woking","actual":104179,"snpp":100920,"model":104453,"ci_lo":90581,"ci_hi":119930,"model_err":274,"snpp_err":3259,"model_closer":true},{"code":"E07000221","name":"Stratford-on-Avon","actual":138583,"snpp":135381,"model":139766,"ci_lo":130492,"ci_hi":149318,"model_err":1183,"snpp_err":3202,"model_closer":true},{"code":"E09000002","name":"Barking and Dagenham","actual":219992,"snpp":216826,"model":221820,"ci_lo":206887,"ci_hi":236693,"model_err":1828,"snpp_err":3166,"model_closer":true},{"code":"E07000198","name":"Staffordshire Moorlands","actual":95899,"snpp":99059,"model":97986,"ci_lo":88635,"ci_hi":107073,"model_err":2087,"snpp_err":3160,"model_closer":true},{"code":"E07000138","name":"Lincoln","actual":102545,"snpp":99398,"model":108426,"ci_lo":99266,"ci_hi":117812,"model_err":5881,"snpp_err":3147,"model_closer":false},{"code":"E07000094","name":"Winchester","actual":130268,"snpp":127164,"model":132427,"ci_lo":114814,"ci_hi":150050,"model_err":2159,"snpp_err":3104,"model_closer":true},{"code":"E08000008","name":"Tameside","actual":232753,"snpp":229691,"model":232731,"ci_lo":223280,"ci_hi":241765,"model_err":22,"snpp_err":3062,"model_closer":true},{"code":"E07000085","name":"East Hampshire","actual":127319,"snpp":124260,"model":126413,"ci_lo":109981,"ci_hi":142025,"model_err":906,"snpp_err":3059,"model_closer":true},{"code":"E07000121","name":"Lancaster","actual":144446,"snpp":147416,"model":146751,"ci_lo":137213,"ci_hi":156234,"model_err":2305,"snpp_err":2970,"model_closer":true},{"code":"E07000173","name":"Gedling","actual":117730,"snpp":120684,"model":119720,"ci_lo":111036,"ci_hi":127979,"model_err":1990,"snpp_err":2954,"model_closer":true},{"code":"E08000010","name":"Wigan","actual":334110,"snpp":331172,"model":332149,"ci_lo":322979,"ci_hi":341054,"model_err":1961,"snpp_err":2938,"model_closer":true},{"code":"E06000022","name":"Bath and North East Somerset","actual":195618,"snpp":198504,"model":197594,"ci_lo":187920,"ci_hi":207316,"model_err":1976,"snpp_err":2886,"model_closer":true},{"code":"E08000029","name":"Solihull","actual":217678,"snpp":220539,"model":219026,"ci_lo":210041,"ci_hi":227694,"model_err":1348,"snpp_err":2861,"model_closer":true},{"code":"E07000045","name":"Teignbridge","actual":135952,"snpp":138808,"model":135507,"ci_lo":133728,"ci_hi":137375,"model_err":445,"snpp_err":2856,"model_closer":true},{"code":"E06000058","name":"Bournemouth, Christchurch and Poole","actual":401898,"snpp":399062,"model":458270,"ci_lo":441010,"ci_hi":476254,"model_err":56372,"snpp_err":2836,"model_closer":false},{"code":"E07000088","name":"Gosport","actual":82285,"snpp":85096,"model":83415,"ci_lo":65403,"ci_hi":102152,"model_err":1130,"snpp_err":2811,"model_closer":true},{"code":"E08000036","name":"Wakefield","actual":357729,"snpp":360523,"model":356158,"ci_lo":347096,"ci_hi":365002,"model_err":1571,"snpp_err":2794,"model_closer":true},{"code":"E08000014","name":"Sefton","actual":281027,"snpp":278269,"model":281975,"ci_lo":272831,"ci_hi":291048,"model_err":948,"snpp_err":2758,"model_closer":true},{"code":"E08000004","name":"Oldham","actual":243912,"snpp":241176,"model":244498,"ci_lo":235603,"ci_hi":253483,"model_err":586,"snpp_err":2736,"model_closer":true},{"code":"E07000202","name":"Ipswich","actual":139247,"snpp":136584,"model":140638,"ci_lo":132193,"ci_hi":150537,"model_err":1391,"snpp_err":2663,"model_closer":true},{"code":"E07000083","name":"Tewkesbury","actual":97000,"snpp":99657,"model":97865,"ci_lo":89283,"ci_hi":107174,"model_err":865,"snpp_err":2657,"model_closer":true},{"code":"E07000194","name":"Lichfield","actual":108352,"snpp":105709,"model":110332,"ci_lo":100323,"ci_hi":120203,"model_err":1980,"snpp_err":2643,"model_closer":true},{"code":"E07000098","name":"Hertsmere","actual":108106,"snpp":105470,"model":109178,"ci_lo":95868,"ci_hi":123547,"model_err":1072,"snpp_err":2636,"model_closer":true},{"code":"E07000129","name":"Blaby","actual":104182,"snpp":106810,"model":105095,"ci_lo":95641,"ci_hi":113711,"model_err":913,"snpp_err":2628,"model_closer":true},{"code":"E07000149","name":"South Norfolk","actual":144593,"snpp":147220,"model":145908,"ci_lo":136658,"ci_hi":155073,"model_err":1315,"snpp_err":2627,"model_closer":true},{"code":"E07000207","name":"Elmbridge","actual":140024,"snpp":137451,"model":139550,"ci_lo":125162,"ci_hi":155092,"model_err":474,"snpp_err":2573,"model_closer":true},{"code":"E07000110","name":"Maidstone","actual":180428,"snpp":177861,"model":179756,"ci_lo":170450,"ci_hi":188768,"model_err":672,"snpp_err":2567,"model_closer":true},{"code":"E07000037","name":"High Peak","actual":91109,"snpp":93670,"model":93372,"ci_lo":84216,"ci_hi":102758,"model_err":2263,"snpp_err":2561,"model_closer":true},{"code":"E06000009","name":"Blackpool","actual":141574,"snpp":139047,"model":144274,"ci_lo":135200,"ci_hi":152750,"model_err":2700,"snpp_err":2527,"model_closer":false},{"code":"E07000062","name":"Hastings","actual":90622,"snpp":93130,"model":92647,"ci_lo":82952,"ci_hi":101912,"model_err":2025,"snpp_err":2508,"model_closer":true},{"code":"E07000010","name":"Fenland","actual":103035,"snpp":105531,"model":104989,"ci_lo":95807,"ci_hi":114048,"model_err":1954,"snpp_err":2496,"model_closer":true},{"code":"E06000040","name":"Windsor and Maidenhead","actual":154738,"snpp":152270,"model":154203,"ci_lo":138033,"ci_hi":167092,"model_err":535,"snpp_err":2468,"model_closer":true},{"code":"E06000005","name":"Darlington","actual":109469,"snpp":107024,"model":110600,"ci_lo":101990,"ci_hi":120599,"model_err":1131,"snpp_err":2445,"model_closer":true},{"code":"E07000086","name":"Eastleigh","actual":138935,"snpp":136491,"model":142903,"ci_lo":125548,"ci_hi":161753,"model_err":3968,"snpp_err":2444,"model_closer":false},{"code":"E09000005","name":"Brent","actual":341221,"snpp":338873,"model":345021,"ci_lo":328693,"ci_hi":360305,"model_err":3800,"snpp_err":2348,"model_closer":false},{"code":"E07000146","name":"King\u0027s Lynn and West Norfolk","actual":155741,"snpp":153397,"model":155858,"ci_lo":146397,"ci_hi":164883,"model_err":117,"snpp_err":2344,"model_closer":true},{"code":"E07000089","name":"Hart","actual":100910,"snpp":98574,"model":101673,"ci_lo":85377,"ci_hi":117104,"model_err":763,"snpp_err":2336,"model_closer":true},{"code":"E07000009","name":"East Cambridgeshire","actual":89394,"snpp":91712,"model":90527,"ci_lo":81873,"ci_hi":99672,"model_err":1133,"snpp_err":2318,"model_closer":true},{"code":"E07000234","name":"Bromsgrove","actual":100076,"snpp":102393,"model":101347,"ci_lo":92339,"ci_hi":111132,"model_err":1271,"snpp_err":2317,"model_closer":true},{"code":"E06000036","name":"Bracknell Forest","actual":126881,"snpp":124590,"model":129609,"ci_lo":114295,"ci_hi":143639,"model_err":2728,"snpp_err":2291,"model_closer":false},{"code":"E06000012","name":"North East Lincolnshire","actual":157754,"snpp":160025,"model":158898,"ci_lo":149190,"ci_hi":168475,"model_err":1144,"snpp_err":2271,"model_closer":true},{"code":"E07000061","name":"Eastbourne","actual":102247,"snpp":104499,"model":104204,"ci_lo":95516,"ci_hi":112408,"model_err":1957,"snpp_err":2252,"model_closer":true},{"code":"E07000214","name":"Surrey Heath","actual":91237,"snpp":89006,"model":92225,"ci_lo":76759,"ci_hi":105875,"model_err":988,"snpp_err":2231,"model_closer":true},{"code":"E07000075","name":"Rochford","actual":87216,"snpp":89426,"model":87773,"ci_lo":78686,"ci_hi":97231,"model_err":557,"snpp_err":2210,"model_closer":true},{"code":"E09000008","name":"Croydon","actual":392224,"snpp":390018,"model":392496,"ci_lo":377755,"ci_hi":408185,"model_err":272,"snpp_err":2206,"model_closer":true},{"code":"E07000115","name":"Tonbridge and Malling","actual":133661,"snpp":135860,"model":133503,"ci_lo":124429,"ci_hi":142760,"model_err":158,"snpp_err":2199,"model_closer":true},{"code":"E06000026","name":"Plymouth","actual":266862,"snpp":264780,"model":267208,"ci_lo":265322,"ci_hi":269057,"model_err":346,"snpp_err":2082,"model_closer":true},{"code":"E07000095","name":"Broxbourne","actual":99103,"snpp":97055,"model":100609,"ci_lo":85581,"ci_hi":115752,"model_err":1506,"snpp_err":2048,"model_closer":true},{"code":"E06000023","name":"Bristol, City of","actual":479024,"snpp":476997,"model":474905,"ci_lo":467051,"ci_hi":484810,"model_err":4119,"snpp_err":2027,"model_closer":false},{"code":"E09000001","name":"City of London","actual":10847,"snpp":8840,"model":40058,"ci_lo":11269,"ci_hi":69516,"model_err":29211,"snpp_err":2007,"model_closer":false},{"code":"E07000136","name":"Boston","actual":70806,"snpp":72797,"model":73736,"ci_lo":64738,"ci_hi":83034,"model_err":2930,"snpp_err":1991,"model_closer":false},{"code":"E09000017","name":"Hillingdon","actual":310681,"snpp":312669,"model":308206,"ci_lo":293634,"ci_hi":323719,"model_err":2475,"snpp_err":1988,"model_closer":false},{"code":"E07000218","name":"North Warwickshire","actual":65946,"snpp":67918,"model":67219,"ci_lo":58552,"ci_hi":76879,"model_err":1273,"snpp_err":1972,"model_closer":true},{"code":"E06000035","name":"Medway","actual":282702,"snpp":280754,"model":281717,"ci_lo":273330,"ci_hi":291132,"model_err":985,"snpp_err":1948,"model_closer":true},{"code":"E07000236","name":"Redditch","actual":87132,"snpp":85199,"model":89044,"ci_lo":79422,"ci_hi":98839,"model_err":1912,"snpp_err":1933,"model_closer":true},{"code":"E07000081","name":"Gloucester","actual":133522,"snpp":131596,"model":135058,"ci_lo":126846,"ci_hi":143816,"model_err":1536,"snpp_err":1926,"model_closer":true},{"code":"E07000196","name":"South Staffordshire","actual":111527,"snpp":113452,"model":113038,"ci_lo":103785,"ci_hi":122542,"model_err":1511,"snpp_err":1925,"model_closer":true},{"code":"E07000040","name":"East Devon","actual":154500,"snpp":152608,"model":152230,"ci_lo":150347,"ci_hi":154110,"model_err":2270,"snpp_err":1892,"model_closer":false},{"code":"E07000237","name":"Worcester","actual":104120,"snpp":102241,"model":106427,"ci_lo":98057,"ci_hi":114743,"model_err":2307,"snpp_err":1879,"model_closer":false},{"code":"E07000046","name":"Torridge","actual":68635,"snpp":70503,"model":68549,"ci_lo":66718,"ci_hi":70529,"model_err":86,"snpp_err":1868,"model_closer":true},{"code":"E07000192","name":"Cannock Chase","actual":101140,"snpp":103008,"model":103722,"ci_lo":94390,"ci_hi":113812,"model_err":2582,"snpp_err":1868,"model_closer":false},{"code":"E07000225","name":"Chichester","actual":126103,"snpp":124285,"model":123261,"ci_lo":106391,"ci_hi":141071,"model_err":2842,"snpp_err":1818,"model_closer":false},{"code":"E06000064","name":"Westmorland and Furness","actual":227643,"snpp":225850,"model":227854,"ci_lo":219348,"ci_hi":236685,"model_err":211,"snpp_err":1793,"model_closer":true},{"code":"E07000078","name":"Cheltenham","actual":119434,"snpp":117651,"model":121289,"ci_lo":112004,"ci_hi":130112,"model_err":1855,"snpp_err":1783,"model_closer":false},{"code":"E07000197","name":"Stafford","actual":138670,"snpp":140415,"model":139532,"ci_lo":130607,"ci_hi":149502,"model_err":862,"snpp_err":1745,"model_closer":true},{"code":"E07000211","name":"Reigate and Banstead","actual":153629,"snpp":151910,"model":152540,"ci_lo":137875,"ci_hi":168053,"model_err":1089,"snpp_err":1719,"model_closer":true},{"code":"E07000120","name":"Hyndburn","actual":83213,"snpp":81574,"model":83999,"ci_lo":74216,"ci_hi":93436,"model_err":786,"snpp_err":1639,"model_closer":true},{"code":"E07000125","name":"Rossendale","actual":71169,"snpp":72807,"model":72605,"ci_lo":63117,"ci_hi":81277,"model_err":1436,"snpp_err":1638,"model_closer":true},{"code":"E08000013","name":"St. Helens","actual":184728,"snpp":183099,"model":186085,"ci_lo":177017,"ci_hi":195411,"model_err":1357,"snpp_err":1629,"model_closer":true},{"code":"E06000003","name":"Redcar and Cleveland","actual":137175,"snpp":138803,"model":139483,"ci_lo":130093,"ci_hi":148319,"model_err":2308,"snpp_err":1628,"model_closer":false},{"code":"E08000027","name":"Dudley","actual":324969,"snpp":326578,"model":325459,"ci_lo":315846,"ci_hi":335140,"model_err":490,"snpp_err":1609,"model_closer":true},{"code":"E06000006","name":"Halton","actual":128964,"snpp":130533,"model":130680,"ci_lo":120543,"ci_hi":139860,"model_err":1716,"snpp_err":1569,"model_closer":false},{"code":"E07000080","name":"Forest of Dean","actual":87937,"snpp":89506,"model":89530,"ci_lo":80395,"ci_hi":99138,"model_err":1593,"snpp_err":1569,"model_closer":false},{"code":"E07000065","name":"Wealden","actual":163012,"snpp":164578,"model":163453,"ci_lo":154118,"ci_hi":172662,"model_err":441,"snpp_err":1566,"model_closer":true},{"code":"E07000072","name":"Epping Forest","actual":134989,"snpp":133451,"model":134107,"ci_lo":118801,"ci_hi":149235,"model_err":882,"snpp_err":1538,"model_closer":true},{"code":"E07000042","name":"Mid Devon","actual":83786,"snpp":85290,"model":84319,"ci_lo":82541,"ci_hi":86182,"model_err":533,"snpp_err":1504,"model_closer":true},{"code":"E08000031","name":"Wolverhampton","actual":267651,"snpp":269154,"model":266494,"ci_lo":257601,"ci_hi":275688,"model_err":1157,"snpp_err":1503,"model_closer":true},{"code":"E07000111","name":"Sevenoaks","actual":121106,"snpp":122585,"model":122370,"ci_lo":112591,"ci_hi":131207,"model_err":1264,"snpp_err":1479,"model_closer":true},{"code":"E07000176","name":"Rushcliffe","actual":121582,"snpp":123047,"model":123385,"ci_lo":115257,"ci_hi":132234,"model_err":1803,"snpp_err":1465,"model_closer":false},{"code":"E06000011","name":"East Riding of Yorkshire","actual":346309,"snpp":344855,"model":346407,"ci_lo":337784,"ci_hi":355511,"model_err":98,"snpp_err":1454,"model_closer":true},{"code":"E07000134","name":"North West Leicestershire","actual":107672,"snpp":109075,"model":108524,"ci_lo":99910,"ci_hi":118301,"model_err":852,"snpp_err":1403,"model_closer":true},{"code":"E07000041","name":"Exeter","actual":134939,"snpp":133545,"model":135321,"ci_lo":133302,"ci_hi":137278,"model_err":382,"snpp_err":1394,"model_closer":true},{"code":"E07000074","name":"Maldon","actual":67554,"snpp":66219,"model":69076,"ci_lo":59723,"ci_hi":78450,"model_err":1522,"snpp_err":1335,"model_closer":false},{"code":"E08000018","name":"Rotherham","actual":268354,"snpp":269675,"model":268489,"ci_lo":258996,"ci_hi":277569,"model_err":135,"snpp_err":1321,"model_closer":true},{"code":"E07000034","name":"Chesterfield","actual":104110,"snpp":105418,"model":105971,"ci_lo":96322,"ci_hi":115013,"model_err":1861,"snpp_err":1308,"model_closer":false},{"code":"E07000043","name":"North Devon","actual":100505,"snpp":99232,"model":100570,"ci_lo":98725,"ci_hi":102330,"model_err":65,"snpp_err":1273,"model_closer":true},{"code":"E07000047","name":"West Devon","actual":58190,"snpp":56942,"model":58032,"ci_lo":56158,"ci_hi":59710,"model_err":158,"snpp_err":1248,"model_closer":true},{"code":"E07000096","name":"Dacorum","actual":156123,"snpp":157371,"model":156635,"ci_lo":142015,"ci_hi":171062,"model_err":512,"snpp_err":1248,"model_closer":true},{"code":"E07000069","name":"Castle Point","actual":89731,"snpp":90975,"model":91270,"ci_lo":81655,"ci_hi":101356,"model_err":1539,"snpp_err":1244,"model_closer":false},{"code":"E07000077","name":"Uttlesford","actual":92578,"snpp":93809,"model":93930,"ci_lo":84656,"ci_hi":103228,"model_err":1352,"snpp_err":1231,"model_closer":false},{"code":"E07000124","name":"Ribble Valley","actual":63107,"snpp":61908,"model":66101,"ci_lo":57168,"ci_hi":75392,"model_err":2994,"snpp_err":1199,"model_closer":false},{"code":"E08000002","name":"Bury","actual":194606,"snpp":193417,"model":195783,"ci_lo":186670,"ci_hi":204847,"model_err":1177,"snpp_err":1189,"model_closer":true},{"code":"E07000212","name":"Runnymede","actual":88524,"snpp":89711,"model":91455,"ci_lo":75808,"ci_hi":106114,"model_err":2931,"snpp_err":1187,"model_closer":false},{"code":"E07000128","name":"Wyre","actual":114809,"snpp":113631,"model":115535,"ci_lo":106344,"ci_hi":124808,"model_err":726,"snpp_err":1178,"model_closer":true},{"code":"E07000107","name":"Dartford","actual":118820,"snpp":117690,"model":118970,"ci_lo":108823,"ci_hi":129022,"model_err":150,"snpp_err":1130,"model_closer":true},{"code":"E06000025","name":"South Gloucestershire","actual":294765,"snpp":295893,"model":293117,"ci_lo":284219,"ci_hi":301924,"model_err":1648,"snpp_err":1128,"model_closer":false},{"code":"E07000243","name":"Stevenage","actual":89737,"snpp":88610,"model":89498,"ci_lo":74233,"ci_hi":104409,"model_err":239,"snpp_err":1127,"model_closer":true},{"code":"E07000228","name":"Mid Sussex","actual":154930,"snpp":153807,"model":155402,"ci_lo":146724,"ci_hi":164921,"model_err":472,"snpp_err":1123,"model_closer":true},{"code":"E07000143","name":"Breckland","actual":143479,"snpp":144592,"model":144062,"ci_lo":135215,"ci_hi":153406,"model_err":583,"snpp_err":1113,"model_closer":true},{"code":"E07000148","name":"Norwich","actual":144525,"snpp":143414,"model":148210,"ci_lo":139420,"ci_hi":157467,"model_err":3685,"snpp_err":1111,"model_closer":false},{"code":"E07000066","name":"Basildon","actual":188848,"snpp":189940,"model":189182,"ci_lo":179555,"ci_hi":198063,"model_err":334,"snpp_err":1092,"model_closer":true},{"code":"E09000016","name":"Havering","actual":264703,"snpp":265774,"model":263609,"ci_lo":254600,"ci_hi":273249,"model_err":1094,"snpp_err":1071,"model_closer":false},{"code":"E07000239","name":"Wyre Forest","actual":102328,"snpp":103360,"model":103711,"ci_lo":93847,"ci_hi":113168,"model_err":1383,"snpp_err":1032,"model_closer":false},{"code":"E07000035","name":"Derbyshire Dales","actual":71752,"snpp":72762,"model":75024,"ci_lo":64603,"ci_hi":85290,"model_err":3272,"snpp_err":1010,"model_closer":false},{"code":"E07000068","name":"Brentwood","actual":77332,"snpp":76332,"model":79421,"ci_lo":69955,"ci_hi":88592,"model_err":2089,"snpp_err":1000,"model_closer":false},{"code":"E07000137","name":"East Lindsey","actual":144415,"snpp":145412,"model":150315,"ci_lo":140140,"ci_hi":159648,"model_err":5900,"snpp_err":997,"model_closer":false},{"code":"E09000029","name":"Sutton","actual":210053,"snpp":209071,"model":210040,"ci_lo":196550,"ci_hi":224544,"model_err":13,"snpp_err":982,"model_closer":true},{"code":"E07000133","name":"Melton","actual":52433,"snpp":51497,"model":55059,"ci_lo":46230,"ci_hi":64359,"model_err":2626,"snpp_err":936,"model_closer":false},{"code":"E07000145","name":"Great Yarmouth","actual":99862,"snpp":100794,"model":103356,"ci_lo":93482,"ci_hi":112565,"model_err":3494,"snpp_err":932,"model_closer":false},{"code":"E06000057","name":"Northumberland","actual":324362,"snpp":325272,"model":323745,"ci_lo":314345,"ci_hi":332354,"model_err":617,"snpp_err":910,"model_closer":true},{"code":"E06000024","name":"North Somerset","actual":219145,"snpp":220041,"model":219647,"ci_lo":210971,"ci_hi":228174,"model_err":502,"snpp_err":896,"model_closer":true},{"code":"E06000063","name":"Cumberland","actual":275390,"snpp":274499,"model":277583,"ci_lo":269612,"ci_hi":286258,"model_err":2193,"snpp_err":891,"model_closer":false},{"code":"E07000082","name":"Stroud","actual":123205,"snpp":122355,"model":124051,"ci_lo":115758,"ci_hi":132549,"model_err":846,"snpp_err":850,"model_closer":true},{"code":"E06000004","name":"Stockton-on-Tees","actual":199966,"snpp":199117,"model":199227,"ci_lo":190080,"ci_hi":207971,"model_err":739,"snpp_err":849,"model_closer":true},{"code":"E07000139","name":"North Kesteven","actual":119709,"snpp":120536,"model":121136,"ci_lo":112198,"ci_hi":130351,"model_err":1427,"snpp_err":827,"model_closer":false},{"code":"E07000038","name":"North East Derbyshire","actual":103783,"snpp":102970,"model":105279,"ci_lo":95700,"ci_hi":114170,"model_err":1496,"snpp_err":813,"model_closer":false},{"code":"E07000135","name":"Oadby and Wigston","actual":58341,"snpp":57529,"model":60710,"ci_lo":50920,"ci_hi":69807,"model_err":2369,"snpp_err":812,"model_closer":false},{"code":"E07000238","name":"Wychavon","actual":134536,"snpp":135294,"model":135478,"ci_lo":126808,"ci_hi":144921,"model_err":942,"snpp_err":758,"model_closer":false},{"code":"E07000099","name":"North Hertfordshire","actual":134159,"snpp":134883,"model":134322,"ci_lo":119877,"ci_hi":148916,"model_err":163,"snpp_err":724,"model_closer":true},{"code":"E07000102","name":"Three Rivers","actual":94123,"snpp":93405,"model":94793,"ci_lo":78975,"ci_hi":110606,"model_err":670,"snpp_err":718,"model_closer":true},{"code":"E07000033","name":"Bolsover","actual":81553,"snpp":82236,"model":83599,"ci_lo":75100,"ci_hi":92985,"model_err":2046,"snpp_err":683,"model_closer":false},{"code":"E07000140","name":"South Holland","actual":96983,"snpp":97663,"model":98919,"ci_lo":90238,"ci_hi":107914,"model_err":1936,"snpp_err":680,"model_closer":false},{"code":"E07000044","name":"South Hams","actual":89812,"snpp":89168,"model":89779,"ci_lo":87961,"ci_hi":91535,"model_err":33,"snpp_err":644,"model_closer":true},{"code":"E07000141","name":"South Kesteven","actual":144249,"snpp":144893,"model":146008,"ci_lo":137620,"ci_hi":155376,"model_err":1759,"snpp_err":644,"model_closer":false},{"code":"E07000210","name":"Mole Valley","actual":87769,"snpp":87133,"model":87669,"ci_lo":73003,"ci_hi":103254,"model_err":100,"snpp_err":636,"model_closer":true},{"code":"E08000007","name":"Stockport","actual":297107,"snpp":296472,"model":296446,"ci_lo":287823,"ci_hi":305567,"model_err":661,"snpp_err":635,"model_closer":false},{"code":"E07000126","name":"South Ribble","actual":112166,"snpp":111550,"model":113744,"ci_lo":104251,"ci_hi":123497,"model_err":1578,"snpp_err":616,"model_closer":false},{"code":"E07000224","name":"Arun","actual":166366,"snpp":165783,"model":165977,"ci_lo":149241,"ci_hi":183677,"model_err":389,"snpp_err":583,"model_closer":true},{"code":"E06000021","name":"Stoke-on-Trent","actual":259965,"snpp":259418,"model":261170,"ci_lo":252618,"ci_hi":270324,"model_err":1205,"snpp_err":547,"model_closer":false},{"code":"E07000113","name":"Swale","actual":154619,"snpp":155156,"model":155383,"ci_lo":145842,"ci_hi":165006,"model_err":764,"snpp_err":537,"model_closer":false},{"code":"E06000054","name":"Wiltshire","actual":515885,"snpp":515363,"model":512803,"ci_lo":504152,"ci_hi":521827,"model_err":3082,"snpp_err":522,"model_closer":false},{"code":"E07000039","name":"South Derbyshire","actual":111133,"snpp":111632,"model":112142,"ci_lo":102360,"ci_hi":121572,"model_err":1009,"snpp_err":499,"model_closer":false},{"code":"E07000229","name":"Worthing","actual":112044,"snpp":112502,"model":109098,"ci_lo":91906,"ci_hi":125671,"model_err":2946,"snpp_err":458,"model_closer":false},{"code":"E08000005","name":"Rochdale","actual":226992,"snpp":226537,"model":226255,"ci_lo":217100,"ci_hi":235637,"model_err":737,"snpp_err":455,"model_closer":false},{"code":"E08000022","name":"North Tyneside","actual":210487,"snpp":210890,"model":210842,"ci_lo":201807,"ci_hi":219795,"model_err":355,"snpp_err":403,"model_closer":true},{"code":"E07000174","name":"Mansfield","actual":111117,"snpp":111516,"model":113324,"ci_lo":104204,"ci_hi":122431,"model_err":2207,"snpp_err":399,"model_closer":false},{"code":"E07000215","name":"Tandridge","actual":88707,"snpp":89105,"model":89365,"ci_lo":80108,"ci_hi":98831,"model_err":658,"snpp_err":398,"model_closer":false},{"code":"E07000171","name":"Bassetlaw","actual":120012,"snpp":120387,"model":122177,"ci_lo":112488,"ci_hi":131494,"model_err":2165,"snpp_err":375,"model_closer":false},{"code":"E07000227","name":"Horsham","actual":148696,"snpp":148340,"model":149795,"ci_lo":132407,"ci_hi":165595,"model_err":1099,"snpp_err":356,"model_closer":false},{"code":"E06000053","name":"Isles of Scilly","actual":2281,"snpp":1940,"model":262,"ci_lo":-1794,"ci_hi":2467,"model_err":2019,"snpp_err":341,"model_closer":false},{"code":"E06000027","name":"Torbay","actual":139479,"snpp":139170,"model":140171,"ci_lo":138332,"ci_hi":142078,"model_err":692,"snpp_err":309,"model_closer":false},{"code":"E07000175","name":"Newark and Sherwood","actual":125089,"snpp":125362,"model":126657,"ci_lo":117809,"ci_hi":135517,"model_err":1568,"snpp_err":273,"model_closer":false},{"code":"E07000105","name":"Ashford","actual":135610,"snpp":135339,"model":135523,"ci_lo":126321,"ci_hi":144234,"model_err":87,"snpp_err":271,"model_closer":true},{"code":"E06000001","name":"Hartlepool","actual":93861,"snpp":93621,"model":95137,"ci_lo":86033,"ci_hi":104461,"model_err":1276,"snpp_err":240,"model_closer":false},{"code":"E08000024","name":"Sunderland","actual":277354,"snpp":277591,"model":277217,"ci_lo":268183,"ci_hi":286111,"model_err":137,"snpp_err":237,"model_closer":true},{"code":"E07000240","name":"St Albans","actual":148358,"snpp":148551,"model":149440,"ci_lo":132463,"ci_hi":163787,"model_err":1082,"snpp_err":193,"model_closer":false},{"code":"E07000119","name":"Fylde","actual":83008,"snpp":82851,"model":85262,"ci_lo":75747,"ci_hi":95510,"model_err":2254,"snpp_err":157,"model_closer":false},{"code":"E06000065","name":"North Yorkshire","actual":623501,"snpp":623345,"model":618155,"ci_lo":609328,"ci_hi":627390,"model_err":5346,"snpp_err":156,"model_closer":false},{"code":"E07000070","name":"Chelmsford","actual":183326,"snpp":183174,"model":183886,"ci_lo":175038,"ci_hi":193217,"model_err":560,"snpp_err":152,"model_closer":false},{"code":"E07000235","name":"Malvern Hills","actual":81024,"snpp":81170,"model":82877,"ci_lo":73721,"ci_hi":92002,"model_err":1853,"snpp_err":146,"model_closer":false},{"code":"E07000109","name":"Gravesham","actual":106970,"snpp":107105,"model":108426,"ci_lo":99588,"ci_hi":117545,"model_err":1456,"snpp_err":135,"model_closer":false},{"code":"E07000180","name":"Vale of White Horse","actual":142116,"snpp":142220,"model":142661,"ci_lo":133995,"ci_hi":152092,"model_err":545,"snpp_err":104,"model_closer":false},{"code":"E06000059","name":"Dorset","actual":383274,"snpp":383375,"model":394646,"ci_lo":376342,"ci_hi":410934,"model_err":11372,"snpp_err":101,"model_closer":false},{"code":"E07000076","name":"Tendring","actual":151451,"snpp":151370,"model":152241,"ci_lo":142386,"ci_hi":161441,"model_err":790,"snpp_err":81,"model_closer":false},{"code":"E07000142","name":"West Lindsey","actual":96817,"snpp":96895,"model":99526,"ci_lo":90432,"ci_hi":109095,"model_err":2709,"snpp_err":78,"model_closer":false},{"code":"E07000223","name":"Adur","actual":64688,"snpp":64750,"model":63985,"ci_lo":46949,"ci_hi":81137,"model_err":703,"snpp_err":62,"model_closer":false},{"code":"E07000242","name":"East Hertfordshire","actual":151635,"snpp":151648,"model":153072,"ci_lo":138502,"ci_hi":167714,"model_err":1437,"snpp_err":13,"model_closer":false},{"code":"E06000007","name":"Warrington","actual":211580,"snpp":211590,"model":213316,"ci_lo":204444,"ci_hi":222530,"model_err":1736,"snpp_err":10,"model_closer":false},{"code":"E07000144","name":"Broadland","actual":133872,"snpp":133882,"model":134444,"ci_lo":126335,"ci_hi":143081,"model_err":572,"snpp_err":10,"model_closer":false},{"code":"E07000208","name":"Epsom and Ewell","actual":81184,"snpp":81193,"model":79566,"ci_lo":64111,"ci_hi":95130,"model_err":1618,"snpp_err":9,"model_closer":false},{"code":"E06000017","name":"Rutland","actual":41151,"snpp":41147,"model":43791,"ci_lo":34793,"ci_hi":52625,"model_err":2640,"snpp_err":4,"model_closer":false},{"code":"E07000203","name":"Mid Suffolk","actual":105723,"snpp":105724,"model":105925,"ci_lo":97183,"ci_hi":114873,"model_err":202,"snpp_err":1,"model_closer":false}]}</script>
+<script>
+(function () {
+  var COLORS = ['#2d9e3f', '#89b941', '#e8c840', '#e48c43', '#d64545'];
+  var BREAKS = [1000, 2500, 5000, 10000];
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-GB'); };
+  var bin = function (e) { var i = 0; while (i < BREAKS.length && e >= BREAKS[i]) i++; return i; };
+
+  function inR(n, rs) { for (var i = 0; i < rs.length; i++) { var r = rs[i]; if (r.length ? (n >= r[0] && n <= r[1]) : n === r) return true; } return false; }
+  function region(code) {
+    var t = code.slice(0, 3), n = parseInt(code.slice(3), 10);
+    if (t === 'E09') return 'LDN';
+    if (t === 'E08') {
+      if (n <= 15) return 'NW';
+      if (inR(n, [[21, 24], 37])) return 'NE';
+      if (inR(n, [[25, 31]])) return 'WM';
+      return 'YH';
+    }
+    if (t === 'E06') {
+      if (inR(n, [[1, 5], 47, 57])) return 'NE';
+      if (inR(n, [[6, 9], 49, 50, 63, 64])) return 'NW';
+      if (inR(n, [[10, 14], 65])) return 'YH';
+      if (inR(n, [[15, 18], 61, 62])) return 'EM';
+      if (inR(n, [[19, 21], 51])) return 'WM';
+      if (inR(n, [[31, 34], 55, 56])) return 'EE';
+      if (inR(n, [[22, 27], 30, 52, 53, 54, 58, 59])) return 'SW';
+      return 'SE';
+    }
+    if (inR(n, [[8, 12], [66, 77], 95, 96, 98, 99, 102, 103, [143, 149], 202, 203, [240, 245]])) return 'EE';
+    if (inR(n, [[32, 39], [129, 142], [170, 176]])) return 'EM';
+    if (inR(n, [[40, 47], [78, 83]])) return 'SW';
+    if (inR(n, [[117, 128]])) return 'NW';
+    if (inR(n, [[192, 199], [218, 222], [234, 239]])) return 'WM';
+    return 'SE';
+  }
+
+  // Web Mercator projection
+  function proj(lon, lat) {
+    var r = lat * Math.PI / 180;
+    return [lon, -Math.log(Math.tan(Math.PI / 4 + r / 2)) * 180 / Math.PI];
+  }
+
+  // GeoJSON geometry to SVG path string
+  function geoPath(geom) {
+    var polys = geom.type === 'MultiPolygon' ? geom.coordinates : [geom.coordinates];
+    var d = '';
+    polys.forEach(function (poly) {
+      poly.forEach(function (ring) {
+        ring.forEach(function (pt, i) {
+          var p = proj(pt[0], pt[1]);
+          d += (i === 0 ? 'M' : 'L') + p[0].toFixed(3) + ',' + p[1].toFixed(3);
+        });
+        d += 'Z';
+      });
+    });
+    return d;
+  }
+
+  // Grid layout blocks (fallback for file:// mode)
+  var BLOCKS = {
+    NE:  { name: 'North East',    x: 9,  y: 1,  w: 3,  lx: 12.4, ly: 3.2,  la: 'start' },
+    NW:  { name: 'North West',    x: 5,  y: 5,  w: 5,  lx: 4.6,  ly: 8.7,  la: 'end'   },
+    YH:  { name: 'Yorkshire',     x: 10, y: 5,  w: 5,  lx: 15.4, ly: 6.7,  la: 'start' },
+    EM:  { name: 'East Midlands', x: 10, y: 8,  w: 5,  lx: 15.4, ly: 9.2,  la: 'start' },
+    WM:  { name: 'West Midlands', x: 5,  y: 12, w: 5,  lx: 4.6,  ly: 15.2, la: 'end'   },
+    EE:  { name: 'East',          x: 15, y: 10, w: 6,  lx: 18,   ly: 9.6,  la: 'middle'},
+    SW:  { name: 'South West',    x: 1,  y: 18, w: 4,  lx: 3,    ly: 17.6, la: 'middle'},
+    SE:  { name: 'South East',    x: 5,  y: 18, w: 14, lx: 12,   ly: 25.8, la: 'middle'},
+    LDN: { name: 'London',        x: 11, y: 18, w: 6,  lx: 14,   ly: 24.7, la: 'middle'}
+  };
+
+  var REGION_NAMES = {};
+  Object.keys(BLOCKS).forEach(function (k) { REGION_NAMES[k] = BLOCKS[k].name; });
+
+  function start(data, geo) {
+    var las = data.las, S = data.summary;
+    var NS = 'http://www.w3.org/2000/svg';
+    var isGeo = !!geo;
+
+    las.forEach(function (d, i) { d.i = i; d.reg = region(d.code); });
+
+    var maps = [
+      { svg: document.getElementById('m1'), key: 'model_err', label: 'Model' },
+      { svg: document.getElementById('m2'), key: 'snpp_err', label: 'SNPP' }
+    ];
+
+    if (isGeo) {
+      // ---- GEOGRAPHIC RENDERING ----
+      var geoLookup = {};
+      geo.features.forEach(function (f) { geoLookup[f.properties.LAD22CD] = f; });
+
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      las.forEach(function (d) {
+        var f = geoLookup[d.code];
+        if (!f) return;
+        d.pathD = geoPath(f.geometry);
+        var polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+        polys.forEach(function (poly) {
+          poly[0].forEach(function (pt) {
+            var p = proj(pt[0], pt[1]);
+            if (p[0] < minX) minX = p[0];
+            if (p[0] > maxX) maxX = p[0];
+            if (p[1] < minY) minY = p[1];
+            if (p[1] > maxY) maxY = p[1];
+          });
+        });
+      });
+
+      var pad = 0.3;
+      maps.forEach(function (m) {
+        m.svg.setAttribute('viewBox', (minX - pad) + ' ' + (minY - pad) + ' ' + (maxX - minX + 2 * pad) + ' ' + (maxY - minY + 2 * pad));
+        m.els = {};
+        las.forEach(function (d) {
+          if (!d.pathD) return;
+          var p = document.createElementNS(NS, 'path');
+          p.setAttribute('class', 'c');
+          p.setAttribute('d', d.pathD);
+          p.setAttribute('fill', COLORS[bin(d[m.key])]);
+          p.setAttribute('data-i', d.i);
+          m.svg.appendChild(p);
+          m.els[d.i] = p;
+        });
+        ['pin', 'hl'].forEach(function (cls) {
+          var p = document.createElementNS(NS, 'path');
+          p.setAttribute('class', cls);
+          p.style.display = 'none';
+          m.svg.appendChild(p);
+          m[cls] = p;
+        });
+        m.place = function (el, d) {
+          if (d && m.els[d.i]) {
+            el.setAttribute('d', m.els[d.i].getAttribute('d'));
+            el.style.display = '';
+          } else { el.style.display = 'none'; }
+        };
+      });
+
+    } else {
+      // ---- GRID CARTOGRAM FALLBACK ----
+      document.body.classList.add('grid-mode');
+      var groups = {};
+      las.forEach(function (d) { (groups[d.reg] = groups[d.reg] || []).push(d); });
+      var minX = Infinity, maxX = 0, minY = Infinity, maxY = 0;
+      var cellReg = {};
+      Object.keys(groups).forEach(function (k) {
+        var b = BLOCKS[k], ldn = BLOCKS.LDN;
+        groups[k].sort(function (a, c) { return a.code < c.code ? -1 : 1; });
+        var col = 0, row = 0;
+        groups[k].forEach(function (d) {
+          if (k === 'SE') {
+            while (b.x + col >= ldn.x && b.x + col < ldn.x + ldn.w && b.y + row >= ldn.y && b.y + row < ldn.y + 6) {
+              col++; if (col >= b.w) { col = 0; row++; }
+            }
+          }
+          d.cx = b.x + col; d.cy = b.y + row;
+          cellReg[d.cx + ',' + d.cy] = k;
+          minX = Math.min(minX, d.cx); maxX = Math.max(maxX, d.cx + 1);
+          minY = Math.min(minY, d.cy); maxY = Math.max(maxY, d.cy + 1);
+          col++; if (col >= b.w) { col = 0; row++; }
+        });
+      });
+      var edges = [];
+      las.forEach(function (d) {
+        var x = d.cx, y = d.cy, r = d.reg;
+        if (cellReg[x + ',' + (y - 1)] !== r) edges.push('M' + x + ' ' + y + 'h1');
+        if (cellReg[x + ',' + (y + 1)] !== r) edges.push('M' + x + ' ' + (y + 1) + 'h1');
+        if (cellReg[(x - 1) + ',' + y] !== r) edges.push('M' + x + ' ' + y + 'v1');
+        if (cellReg[(x + 1) + ',' + y] !== r) edges.push('M' + (x + 1) + ' ' + y + 'v1');
+      });
+      var borderPath = edges.join('');
+      var G = 0.92;
+      maps.forEach(function (m) {
+        m.svg.setAttribute('viewBox', (minX - 4.2) + ' ' + (minY - 0.8) + ' ' + (maxX - minX + 8.4) + ' ' + (maxY - minY + 2.2));
+        m.els = {};
+        las.forEach(function (d) {
+          var r = document.createElementNS(NS, 'rect');
+          r.setAttribute('class', 'c');
+          r.setAttribute('x', d.cx + (1 - G) / 2); r.setAttribute('y', d.cy + (1 - G) / 2);
+          r.setAttribute('width', G); r.setAttribute('height', G);
+          r.setAttribute('fill', COLORS[bin(d[m.key])]); r.setAttribute('data-i', d.i);
+          m.svg.appendChild(r);
+          m.els[d.i] = r;
+        });
+        var bp = document.createElementNS(NS, 'path');
+        bp.setAttribute('class', 'reg-outline');
+        bp.setAttribute('d', borderPath);
+        m.svg.appendChild(bp);
+        Object.keys(BLOCKS).forEach(function (k) {
+          var b = BLOCKS[k];
+          var t = document.createElementNS(NS, 'text'); t.setAttribute('class', 'rl');
+          t.setAttribute('x', b.lx); t.setAttribute('y', b.ly);
+          t.setAttribute('text-anchor', b.la); t.textContent = b.name;
+          m.svg.appendChild(t);
+        });
+        ['pin', 'hl'].forEach(function (cls) {
+          var r = document.createElementNS(NS, 'rect');
+          r.setAttribute('class', cls);
+          r.setAttribute('width', G + 0.08); r.setAttribute('height', G + 0.08);
+          r.style.display = 'none';
+          m.svg.appendChild(r);
+          m[cls] = r;
+        });
+        m.place = function (el, d) {
+          if (d) {
+            el.setAttribute('x', d.cx + (1 - G) / 2 - 0.04);
+            el.setAttribute('y', d.cy + (1 - G) / 2 - 0.04);
+            el.style.display = '';
+          } else { el.style.display = 'none'; }
+        };
+      });
+    }
+
+    // ---- SHARED: legend, stats, sidebar, interactivity ----
+
+    var lg = document.getElementById('legend');
+    lg.innerHTML = '<span>More accurate</span>' +
+      COLORS.map(function (c) { return '<span class="sw"><i style="background:' + c + '"></i></span>'; }).join('') +
+      '<span>Less accurate</span>';
+    document.getElementById('rm').textContent = fmt(S.model_rmse);
+    document.getElementById('rs').textContent = fmt(S.snpp_rmse);
+
+    var cov = las.filter(function (d) { return d.actual >= d.ci_lo && d.actual <= d.ci_hi; }).length;
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="k">RMSE</div><div class="v num"><span class="a">Model ' + fmt(S.model_rmse) + '</span><i>vs</i><span class="s">SNPP ' + fmt(S.snpp_rmse) + '</span></div></div>' +
+      '<div class="stat"><div class="k">Model closer than SNPP</div><div class="v num">' + S.model_closer + '/' + S.total_las + ' LAs <i>(' + S.model_closer_pct.toFixed(1) + '%)</i></div></div>' +
+      '<div class="stat"><div class="k">90% CI coverage</div><div class="v num">' + (100 * cov / las.length).toFixed(1) + '% <i>(' + cov + '/' + las.length + ' LAs inside interval)</i></div></div>';
+
+    var sorted = las.slice().sort(function (a, b) { return b.snpp_err - a.snpp_err; });
+    var maxE = sorted[0].snpp_err, list = document.getElementById('list');
+    list.innerHTML = sorted.map(function (d) {
+      return '<div class="row" data-i="' + d.i + '"><div class="t"><span class="n">' + d.name + '</span>' +
+        '<span class="v"><b>' + fmt(d.snpp_err) + '</b> / <span class="' + (d.model_closer ? '' : 'worse') + '">' + fmt(d.model_err) + '</span></span></div>' +
+        '<div class="bars"><div class="bs" style="width:' + (100 * d.snpp_err / maxE) + '%"></div><div class="bm" style="width:' + (100 * d.model_err / maxE) + '%"></div></div></div>';
+    }).join('');
+    var rowEl = {}; Array.prototype.forEach.call(list.children, function (el) { rowEl[el.dataset.i] = el; });
+
+    var hover = null, pinned = null, detail = document.getElementById('detail');
+    function render() {
+      var d = las[hover != null ? hover : pinned != null ? pinned : -1];
+      maps.forEach(function (m) { m.place(m.pin, pinned != null ? las[pinned] : null); m.place(m.hl, hover != null ? las[hover] : null); });
+      Object.keys(rowEl).forEach(function (k) { rowEl[k].classList.toggle('on', Boolean(d && +k === d.i)); });
+      if (!d) {
+        detail.innerHTML = '<h3>Local authority</h3><div class="meta">&mdash; &middot; &mdash;</div>' +
+          '<table class="num"><tr><td>Actual</td><td class="sub">&mdash;</td></tr><tr><td>Model</td><td class="sub">&mdash;</td></tr>' +
+          '<tr><td>SNPP</td><td class="sub">&mdash;</td></tr><tr><td>Model 90% CI</td><td class="sub">&mdash;</td></tr>' +
+          '<tr><td>Actual in CI</td><td class="sub">&mdash;</td></tr><tr><td>Closer</td><td class="sub">&mdash;</td></tr></table>';
+        return;
+      }
+      var inCI = d.actual >= d.ci_lo && d.actual <= d.ci_hi;
+      detail.innerHTML = '<h3>' + d.name + '</h3><div class="meta">' + d.code + ' &middot; ' + (REGION_NAMES[d.reg] || d.reg) + '</div>' +
+        '<table class="num">' +
+        '<tr><td>Actual</td><td>' + fmt(d.actual) + '</td></tr>' +
+        '<tr><td>Model</td><td>' + fmt(d.model) + ' <span class="sub">(' + fmt(d.model_err) + ' off)</span></td></tr>' +
+        '<tr><td>SNPP</td><td>' + fmt(d.snpp) + ' <span class="sub">(' + fmt(d.snpp_err) + ' off)</span></td></tr>' +
+        '<tr><td>Model 90% CI</td><td>' + fmt(d.ci_lo) + ' - ' + fmt(d.ci_hi) + '</td></tr>' +
+        '<tr><td>Actual in CI</td><td class="' + (inCI ? 'yes' : 'no') + '">' + (inCI ? 'yes' : 'no') + '</td></tr>' +
+        '<tr><td>Closer</td><td class="' + (d.model_closer ? 'yes' : 'no') + '">' + (d.model_closer ? 'Model' : 'SNPP') + '</td></tr></table>';
+    }
+    function pin(i, scroll) {
+      pinned = i; hover = null; render();
+      if (scroll && rowEl[i]) rowEl[i].scrollIntoView({ block: 'center' });
+    }
+
+    var tip = document.getElementById('tip');
+    maps.forEach(function (m) {
+      m.svg.addEventListener('mousemove', function (e) {
+        var t = e.target;
+        if (t.classList && t.classList.contains('c')) {
+          var i = +t.getAttribute('data-i'), d = las[i];
+          if (hover !== i) { hover = i; render(); }
+          tip.innerHTML = '<b>' + d.name + '</b> <span>' + m.label + ' error ' + fmt(d[m.key]) + '</span>';
+          tip.style.display = 'block';
+          tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px';
+          tip.style.top = (e.clientY + 14) + 'px';
+        } else if (hover !== null) { hover = null; render(); tip.style.display = 'none'; }
+      });
+      m.svg.addEventListener('mouseleave', function () { hover = null; render(); tip.style.display = 'none'; });
+      m.svg.addEventListener('click', function (e) {
+        var t = e.target; if (t.classList && t.classList.contains('c')) pin(+t.getAttribute('data-i'), true);
+      });
+    });
+    list.addEventListener('mouseover', function (e) { var r = e.target.closest('.row'); if (r) { hover = +r.dataset.i; render(); } });
+    list.addEventListener('mouseleave', function () { hover = null; render(); });
+    list.addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) pin(+r.dataset.i, false); });
+
+    var q = document.getElementById('q'), sg = document.getElementById('sugg'), matches = [], cur = 0;
+    function drawSugg() {
+      if (!matches.length) { sg.style.display = 'none'; return; }
+      sg.innerHTML = matches.map(function (d, k) { return '<div data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + d.name + '<span>' + d.code + '</span></div>'; }).join('');
+      sg.style.display = 'block';
+    }
+    function choose(k) { var d = matches[k]; if (!d) return; q.value = d.name; matches = []; drawSugg(); q.blur(); pin(d.i, true); }
+    q.addEventListener('input', function () {
+      var s = q.value.trim().toLowerCase(); cur = 0;
+      if (!s) { matches = []; return drawSugg(); }
+      var a = [], b = [];
+      las.forEach(function (d) { var n = d.name.toLowerCase(); if (n.indexOf(s) === 0) a.push(d); else if (n.indexOf(s) > 0) b.push(d); });
+      matches = a.concat(b).slice(0, 8); drawSugg();
+    });
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { cur = Math.min(cur + 1, matches.length - 1); drawSugg(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { cur = Math.max(cur - 1, 0); drawSugg(); e.preventDefault(); }
+      else if (e.key === 'Enter') { choose(cur); }
+      else if (e.key === 'Escape') { matches = []; drawSugg(); q.blur(); }
+    });
+    sg.addEventListener('mousedown', function (e) { var r = e.target.closest('div[data-k]'); if (r) { e.preventDefault(); choose(+r.dataset.k); } });
+    q.addEventListener('blur', function () { setTimeout(function () { sg.style.display = 'none'; }, 100); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+    });
+
+    render();
+  }
+
+  function fallback() {
+    try { start(JSON.parse(document.getElementById('fallback').textContent), null); }
+    catch (e) { document.body.innerHTML = '<div id="err">Could not load demo data</div>'; }
+  }
+
+  if (location.protocol === 'file:') {
+    fallback();
+  } else {
+    var dataP = fetch('demo_data.json').then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    var geoP = fetch('la_boundaries.geojson').then(function (r) { if (!r.ok) return null; return r.json(); }).catch(function () { return null; });
+    Promise.all([dataP, geoP]).then(function (res) { start(res[0], res[1]); }).catch(fallback);
+  }
+})();
+</script>
+</body>
+</html>
