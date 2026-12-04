@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example check: Rushcliffe Borough Council (December 2026) | Buckland Analytics</title>
+<meta name="description" content="An example five-year housing land supply check for Rushcliffe Borough Council, built from public documents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="long">
+  <div class="name"><a href="index.html">Buckland Analytics</a></div>
+  <nav><a href="sample.html">Sample check</a><a href="contact.html">Contact</a><a href="login.html" class="login">Client login</a></nav>
+  <div class="doc">
+    <h1>Example check: Rushcliffe Borough Council (December 2026)</h1>
+    <p class="lede">Appeal ref 6016761, land north of Russell Farm Close, Tollerton (25/02016/OUT; inquiry 13 April 2027). Based on public documents as at 4 December 2026. Provisional where marked.</p>
+
+    <div class="box">
+      <div class="figures">
+        <div class="fig"><div class="label">Council published</div><div class="num">5.1 years</div><div class="small">supply 4,676 against 4,583.25</div></div>
+        <div class="fig"><div class="label">Our check (provisional)</div><div class="num accent">4.1 to 4.7 years</div><div class="small">low 4.09 / central 4.55 / high 4.74</div></div>
+      </div>
+      <p><strong>Main drivers:</strong> South of Clifton (Fairham) build rate (378 homes lost in the central case); East of Gamston / North of Tollerton (70); windfall (38, provisional haircut pending historic data); small sites (19, provisional haircut pending historic data).</p>
+      <p><strong>Confidence:</strong> medium for the five large sites checked on the register or the council's completions report (2,317 of the 4,676 claimed). Low for the other 21 sites of 20+ homes, which were not checked.</p>
+    </div>
+
+    <p>The council's own statement of case (17 Nov 2026) says it intends to publish a new figure before the inquiry that will likely show it cannot currently demonstrate five years. All three of our scenarios fall below five years, which is consistent with that. On the central case the shortfall is about 412 dwellings against the buffered requirement.</p>
+
+    <h2>1. Requirement and buffer</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>Council</th><th>Our check</th></tr></thead>
+      <tbody>
+        <tr><td>Basis</td><td>Standard method. Local Plan Part 1 adopted 22 Dec 2014.</td><td>Agree. Strategic policies are over five years old, so local housing need applies (NPPF Annex D).</td></tr>
+        <tr><td>Annual requirement</td><td>873 dpa</td><td>Arithmetic reproduces 873.2. The appellant gives 890 dpa; we did not recompute it and run it as a sensitivity.</td></tr>
+        <tr><td>Five-year requirement</td><td>4,365</td><td>Agree on 873 dpa. 4,450 on 890 dpa.</td></tr>
+        <tr><td>Buffer</td><td>5%</td><td>5% still applies. HDT 2025 measurement gives Rushcliffe 172%, with no consequence.</td></tr>
+        <tr><td>Requirement incl. buffer</td><td>4,583.25</td><td>Agree on 873 dpa. 4,672.5 on 890 dpa.</td></tr>
+        <tr><td>Backlog</td><td>None</td><td>Correct for the standard method.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>2. Supply by site</h2>
+    <p class="note">Homes in the five-year supply. "Checked" means checked on the council's planning register and/or its Housing Land Availability report 2025 on 4 Dec 2026.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Site</th><th class="num">Council</th><th class="num">Our central</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>South of Clifton (Fairham)</td><td class="num">1,265</td><td class="num">887</td><td>Build rate capped at 188 dpa, the top of the Start to Finish 3 range for 2,000+ home sites. Low 150; high 220 (the council's own revised trajectory).</td></tr>
+        <tr><td>Land north of Bingham</td><td class="num">356</td><td class="num">356</td><td>No adjustment. Detailed consents and recent delivery above the assumed rate.</td></tr>
+        <tr><td>Land at RAF Newton (phase 2)</td><td class="num">330</td><td class="num">330</td><td>Two developers named, so the council's rate is within benchmark. Low case 51 dpa.</td></tr>
+        <tr><td>East of Gamston / North of Tollerton</td><td class="num">70</td><td class="num">0</td><td>No permission and no clear evidence of completions within five years. Removed in all scenarios.</td></tr>
+        <tr><td>Land at Melton Road, Edwalton</td><td class="num">296</td><td class="num">296</td><td>No adjustment. All 296 remaining homes have detailed consent.</td></tr>
+        <tr class="group"><td>21 other sites of 20+ homes, not checked: council figures carried unchanged</td><td class="num">1,603</td><td class="num">1,603</td><td>Not a finding that these sites are safe.</td></tr>
+        <tr><td>Small sites under 20 dwellings (144 entries)</td><td class="num">374</td><td class="num">355</td><td>Provisional haircut pending historic data (5% central).</td></tr>
+        <tr><td>Windfall allowance</td><td class="num">382</td><td class="num">344</td><td>Provisional haircut pending historic data (10% central). The council says windfall rates are falling.</td></tr>
+        <tr class="total"><td>Total</td><td class="num">4,676</td><td class="num">4,171</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Council figures are from Appendix 1 of its statement; phasing from Table 5 of the SHLAA 2025 web page. Central figures are rounded.</p>
+
+    <h2>3. Sensitivity</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scenario (873 dpa)</th><th class="num">Supply</th><th class="num">Requirement incl. buffer</th><th class="num">Years</th><th class="num">Surplus / (shortfall)</th></tr></thead>
+      <tbody>
+        <tr><td>Council</td><td class="num">4,676</td><td class="num">4,583.25</td><td class="num">5.10</td><td class="num">93</td></tr>
+        <tr><td>Low supply (agent-favourable)</td><td class="num">3,746</td><td class="num">4,583.25</td><td class="num">4.09</td><td class="num">(838)</td></tr>
+        <tr><td>Central</td><td class="num">4,171</td><td class="num">4,583.25</td><td class="num">4.55</td><td class="num">(412)</td></tr>
+        <tr><td>High supply (council-favourable)</td><td class="num">4,341</td><td class="num">4,583.25</td><td class="num">4.74</td><td class="num">(242)</td></tr>
+        <tr><td>Cross-check: council's Sep 2026 GNSP trajectory, 2025/26 to 2029/30</td><td class="num">4,407</td><td class="num">4,583.25</td><td class="num">4.81</td><td class="num">(176)</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="points">
+      <li>Low: Fairham capped at 150 dpa, RAF Newton at 51 dpa, Gamston/Tollerton removed, two sites start a year later, provisional haircuts on windfall and small sites.</li>
+      <li>Central: Fairham capped at 188 dpa, Gamston/Tollerton removed, provisional haircuts on windfall and small sites.</li>
+      <li>High: Fairham capped at 220 dpa and Gamston/Tollerton removed; everything else as the council.</li>
+      <li>Cross-check: our arithmetic on a plan-making document, not a council claim for this appeal.</li>
+    </ul>
+
+    <h2>4. Methods and sources</h2>
+    <ul class="points">
+      <li>Council statement: <a href="https://www.rushcliffe.gov.uk/media/yvwfgto3/five-year-housing-land-supply-assessment-2025.pdf">Five Year Housing Land Supply Assessment 2025-2030</a> (base 31 March 2025, published February 2026). <a href="https://www.rushcliffe.gov.uk/planning-growth/planning-policy/local-plan/monitoring">Monitoring page</a> checked 4 Dec 2026, no later statement.</li>
+      <li>Council trajectory: <a href="https://www.rushcliffe.gov.uk/about-us/about-the-council/policies-strategies-and-other-documents/accessible-documents/strategic-housing-land-availability-assessment-report-2025/">SHLAA Report 2025, Table 5</a>.</li>
+      <li><a href="https://www.rushcliffe.gov.uk/media/ipgdt03f/full-report.pdf">Housing Land Availability report 2025</a> (permissions and completions to 31 March 2025).</li>
+      <li><a href="https://planningon-line.rushcliffe.gov.uk/online-applications/">Planning register</a>, searched 4 Dec 2026.</li>
+      <li>GNSP examination: <a href="https://017f5bf8-ff4d-415b-be58-79dae2836c33.usrfiles.com/ugd/017f5b_f35b8dfd86aa4f9cb344051451060911.pdf">Inspectors' Post Hearing Note 1 (ID6, 10 Aug 2026)</a>; <a href="https://017f5bf8-ff4d-415b-be58-79dae2836c33.usrfiles.com/ugd/017f5b_2a9e3410699349d58caa566547a0768c.pdf">councils' response (Sep 2026)</a>; <a href="https://www.localplanservices.co.uk/gnspexamination">examination page</a>.</li>
+      <li><a href="https://www.gov.uk/government/publications/housing-delivery-test-2025-measurement">Housing Delivery Test: 2025 measurement</a>.</li>
+      <li><a href="https://appeal-planning-decision.service.gov.uk/comment-planning-appeal/appeals/6016761">Appeal 6016761</a> on the Inspectorate service.</li>
+      <li><a href="https://www.gov.uk/guidance/national-planning-policy-framework">National Planning Policy Framework</a> (Annex B, Annex D, HO3(2)) and <a href="https://www.gov.uk/guidance/housing-supply-and-delivery">Planning Practice Guidance, Housing supply and delivery</a>.</li>
+      <li>Benchmarks: <a href="https://lichfields.uk/content/insights/start-to-finish-3">Lichfields, Start to Finish 3</a> (March 2024). These are averages, not rules.</li>
+      <li>Method: council figures re-entered into a site audit workbook; five large sites checked; three scenarios computed; years = supply / (requirement incl. buffer / 5).</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <p>Provisional. Based on public documents as at 4 Dec 2026. Not expert-witness evidence.</p>
+
+    <p style="margin-top:40px"><strong>Full report and site-by-site workbook available on request.</strong> <a href="mailto:jules@bucklandanalytics.co.uk?subject=Five-year%20supply%20check">Email jules@bucklandanalytics.co.uk</a></p>
+  </div>
+  <footer>
+    <span>Buckland Analytics &middot; Manchester, UK &middot; <a href="mailto:jules@bucklandanalytics.co.uk">jules@bucklandanalytics.co.uk</a></span>
+    <span>&copy; 2026 Buckland Analytics</span>
+  </footer>
+</body>
+</html>

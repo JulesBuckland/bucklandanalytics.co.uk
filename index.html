@@ -3,104 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buckland Analytics</title>
-<meta name="description" content="Population projections for UK planning, tested on 292 local authorities.">
-<link rel="prefetch" href="demo.html">
+<title>Buckland Analytics | Five-year housing land supply checks</title>
+<meta name="description" content="Independent checks of a council's five-year housing land supply for planning appeals, built from public evidence.">
+<link rel="prefetch" href="sample.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #08090a;
-    --fg: #f2f3f4;
-    --muted: #8a8f98;
-    --accent: #5fb3a6;
-    --accent-dim: #3f857a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--fg);
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  .name {
-    position: fixed;
-    top: 28px;
-    left: 36px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    color: var(--fg);
-  }
-  main {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 max(36px, 9vw);
-  }
-  h1 {
-    font-size: clamp(44px, 6.6vw, 104px);
-    font-weight: 500;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    max-width: 13em;
-  }
-  h1 em { font-style: normal; color: var(--accent); }
-  p.sub {
-    margin-top: 32px;
-    font-size: clamp(16px, 1.45vw, 21px);
-    line-height: 1.5;
-    color: var(--muted);
-    letter-spacing: -0.01em;
-  }
-  a.cta {
-    display: inline-block;
-    align-self: flex-start;
-    margin-top: 52px;
-    padding: 12px 20px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--bg);
-    background: var(--accent);
-    text-decoration: none;
-    border-radius: 2px;
-    transition: background .15s ease;
-  }
-  a.cta:hover { background: #7cc9bc; }
-  a.cta:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
-  a.cta span { display: inline-block; margin-left: 8px; transition: transform .15s ease; }
-  a.cta:hover span { transform: translateX(3px); }
-  .trust { margin-top: 48px; font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
-  nav { position: fixed; top: 28px; right: 36px; display: flex; gap: 24px; font-size: 13px; }
-  nav a { color: var(--muted); text-decoration: none; } nav a:hover { color: var(--fg); }
-  footer {
-    position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 36px;
-    font-size: 11px; color: var(--muted); display: flex; justify-content: space-between;
-    letter-spacing: 0.01em;
-  }
-  footer a { color: var(--muted); text-decoration: none; } footer a:hover { color: var(--fg); }
-  .fade { opacity: 0; transform: translateY(6px); animation: in .8s cubic-bezier(.2,.7,.2,1) forwards; }
-  .d1 { animation-delay: .05s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .35s; }
-  @keyframes in { to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } }
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <div class="name fade">Buckland Analytics</div>
-  <nav class="fade"><a href="demo.html">Results</a><a href="contact.html">Contact</a><a href="#" style="color:var(--accent);opacity:.7">Client login</a></nav>
-  <main>
-    <h1 class="fade d1">Population projections that beat the government's</h1>
-    <p class="sub fade d2">Tested on 292 local authorities. Closer to reality in 73% of them.</p>
-    <a class="cta fade d3" href="demo.html">See the results<span aria-hidden="true">&rarr;</span></a>
-    <p class="trust fade d3">Trusted by planning consultancies for housing need assessments, local plan evidence, and Section 78 appeals across England.</p>
+  <div class="name fade"><a href="index.html">Buckland Analytics</a></div>
+  <nav class="fade"><a href="sample.html">Sample check</a><a href="contact.html">Contact</a><a href="login.html" class="login">Client login</a></nav>
+  <main class="hero">
+    <h1 class="fade d1">Five-year housing land supply checks for planning appeals</h1>
+    <p class="sub fade d2">An independent review of a council's claimed supply, built from public evidence: which sites are weakest, and what that does to the five-year figure.</p>
+    <ul class="points fade d2">
+      <li>Requirement and buffer checked against the current NPPF</li>
+      <li>Every large site tested against the register and build-out benchmarks</li>
+      <li>Low, central and high scenarios, with each adjustment sourced</li>
+    </ul>
+    <a class="cta fade d3" href="sample.html">See a sample check<span aria-hidden="true">&rarr;</span></a>
+    <p class="trust fade d3">Fixed fee, agreed before work starts. Turnaround within a week.</p>
   </main>
   <footer class="fade">
-    <span>Buckland Analytics &middot; Suite 4B, Manchester, UK &middot; <a href="mailto:jules@bucklandanalytics.co.uk">jules@bucklandanalytics.co.uk</a></span>
-    <span>&copy; 2019–2026 Buckland Analytics Ltd</span>
+    <span>Buckland Analytics &middot; Manchester, UK &middot; <a href="mailto:jules@bucklandanalytics.co.uk">jules@bucklandanalytics.co.uk</a></span>
+    <span>&copy; 2026 Buckland Analytics</span>
   </footer>
 </body>
 </html>
